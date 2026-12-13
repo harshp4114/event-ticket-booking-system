@@ -2,6 +2,7 @@ const bcrypt = require("bcrypt");
 const express = require("express");
 const { rateLimit } = require("express-rate-limit");
 const jwt = require("jsonwebtoken");
+const { requireAdmin } = require("./auth");
 const { prisma } = require("./db");
 const { Email } = require("./email");
 
@@ -51,7 +52,7 @@ app.post("/api/auth/login", loginLimit, async (req, res) => {
     return res.status(401).json({ error: "Invalid email or password" });
   }
 
-  const token = jwt.sign({ sub: String(user.id) }, process.env.JWT_SECRET, { expiresIn: "1h" });
+  const token = jwt.sign({ sub: String(user.id), role: user.role }, process.env.JWT_SECRET, { expiresIn: "1h" });
   res.status(200).json({ token });
 });
 
@@ -61,7 +62,7 @@ app.get("/api/events", async (_req, res) => {
   res.status(200).json(events);
 });
 
-app.post("/api/events", async (req, res) => {
+app.post("/api/events", requireAdmin, async (req, res) => {
   const { name, venue, date, price, totalSeats } = req.body ?? {};
   const event = await prisma.event.create({ data: { name, venue, date, price, totalSeats } });
   res.status(201).json(event);
