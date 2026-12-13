@@ -128,6 +128,24 @@ app.delete("/api/events/:id", requireAdmin, async (req, res) => {
   res.status(204).end();
 });
 
+app.put("/api/events/:id/add-seats", requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(404).json({ error: "Event not found" });
+
+  const { seats } = req.body ?? {};
+  if (!Number.isInteger(seats) || seats < 1) return res.status(400).json({ error: "Invalid: seats" });
+
+  try {
+    // increment in db, so a booking at the same moment can't be lost
+    const event = await prisma.event.update({ where: { id }, data: { totalSeats: { increment: seats } } });
+    res.status(200).json(event);
+  } catch (err) {
+    // P2025: no event with that id
+    if (err.code === "P2025") return res.status(404).json({ error: "Event not found" });
+    throw err;
+  }
+});
+
 app.post("/api/events/:id/book", requireLogin, async (req, res) => {
   const eventId = Number(req.params.id);
   if (!Number.isInteger(eventId)) return res.status(404).json({ error: "Event not found" });
