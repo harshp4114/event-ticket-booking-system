@@ -77,6 +77,22 @@ describe("POST /api/events/:id/book", () => {
     expect(await prisma.booking.count()).toBe(0);
   });
 
+  test("refuses to book an event whose date has passed", async () => {
+    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const event = await prisma.event.create({
+      data: { name: "Last Night", venue: "Blue Frog, Mumbai", date: yesterday, price: 499, totalSeats: 200 },
+    });
+    const token = await userToken();
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ ticketCount: 2 });
+
+    expect(res.status).toBe(409);
+    expect(await prisma.booking.count()).toBe(0);
+  });
+
   test("allows booking exactly the seats that are left", async () => {
     const event = await saveEvent();
     const token = await userToken();

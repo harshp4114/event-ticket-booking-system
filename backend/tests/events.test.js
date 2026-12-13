@@ -24,6 +24,20 @@ describe("GET /api/events", () => {
     expect(res.body).toEqual([]);
   });
 
+  test("leaves out events whose date has passed", async () => {
+    const day = 24 * 60 * 60 * 1000;
+    await prisma.event.createMany({
+      data: [
+        { name: "Last Night", venue: "Blue Frog, Mumbai", date: new Date(Date.now() - day), price: 499, totalSeats: 200 },
+        { name: "Next Month", venue: "Blue Frog, Mumbai", date: new Date(Date.now() + 30 * day), price: 499, totalSeats: 200 },
+      ],
+    });
+
+    const res = await request(app).get("/api/events").set("Authorization", userAuth());
+
+    expect(res.body.map((event) => event.name)).toEqual(["Next Month"]);
+  });
+
   test("returns saved events", async () => {
     await prisma.event.create({
       data: {
