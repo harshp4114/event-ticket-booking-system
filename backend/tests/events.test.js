@@ -219,3 +219,31 @@ describe("DELETE /api/events/:id", () => {
     expect(await prisma.event.findUnique({ where: { id: event.id } })).not.toBeNull();
   });
 });
+
+describe("GET /api/events/:id", () => {
+  test("returns one event", async () => {
+    const event = await prisma.event.create({
+      data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2027-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
+    });
+
+    const res = await request(app).get(`/api/events/${event.id}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      id: event.id,
+      name: "Indie Night",
+      venue: "Blue Frog, Mumbai",
+      date: "2027-01-20T19:00:00.000Z",
+      price: 499,
+      totalSeats: 200,
+    });
+  });
+
+  test("answers 404 for an event that does not exist", async () => {
+    const res = await request(app).get("/api/events/999999");
+
+    expect(res.status).toBe(404);
+    // json error, not express's default not-found page
+    expect(res.body).toEqual({ error: "Event not found" });
+  });
+});
