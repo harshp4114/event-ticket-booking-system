@@ -1,1 +1,104 @@
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("./assets/fonts/archivo-var-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("./assets/fonts/archivo-var-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --color-ultra: #1d1a6b;
+  --color-ultra-deep: #15134f;
+  --color-ultra-line: #3a3690;
+  --color-lilac: #c9c6ee;
+  --color-flame: #ff5a36;
+  --color-sun: #ffd23f;
+  --color-sun-deep: #f5c211;
+  --color-paper: #f7f7fb;
+  --color-ink: #17153f;
+  --color-muted: #55528a;
+  --color-rule: #dcdaf0;
+  --color-alarm: #c4291b;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-display: "Archivo", system-ui, sans-serif;
+}
+
+/* poster billing type: condensed, heavy, upper case */
+@utility display {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.92;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+/* small upper-case labels on the bill */
+@utility billing-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+@layer base {
+  html {
+    background: var(--color-ultra);
+    color-scheme: dark;
+    scrollbar-color: var(--color-ultra-line) var(--color-ultra-deep);
+  }
+  body {
+    min-height: 100dvh;
+    background: var(--color-ultra);
+    color: white;
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--color-sun);
+  }
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-ultra);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-sun);
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  /* paper surfaces read dark on light */
+  .paper {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    color-scheme: light;
+    caret-color: var(--color-ultra);
+  }
+  .paper :focus-visible {
+    outline-color: var(--color-ultra);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
