@@ -14,6 +14,7 @@ async function tokenFor(role) {
 
 // signed with test secret, no login, so this file stays under the login rate limit
 const userAuth = () => `Bearer ${jwt.sign({ sub: "1", role: "user" }, process.env.JWT_SECRET)}`;
+const adminAuth = () => `Bearer ${jwt.sign({ sub: "1", role: "admin" }, process.env.JWT_SECRET)}`;
 
 describe("GET /api/events", () => {
   test("returns an empty list when there are no events", async () => {
@@ -257,5 +258,40 @@ describe("event reads need a login", () => {
     const res = await request(app).get(path);
 
     expect(res.status).toBe(401);
+  });
+});
+
+describe("PUT /api/events/:id/add-seats", () => {
+  const saveEvent = () =>
+    prisma.event.create({
+      data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2027-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
+    });
+  const seatsOf = async (event) => (await prisma.event.findUnique({ where: { id: event.id } })).totalSeats;
+
+  test("adds seats to an event, as an admin", async () => {
+    const event = await saveEvent();
+
+    const res = await request(app).put(`/api/events/${event.id}/add-seats`).set("Authorization", adminAuth()).send({ seats: 50 });
+
+    expect(res.status).toBe(200);
+    expect(await seatsOf(event)).toBe(250);
+  });
+
+  test("rejects adding seats without a token", async () => {
+    const event = await saveEvent();
+
+    const res = await request(app).put(`/api/events/${event.id}/add-seats`).send({ seats: 50 });
+
+    expect(res.status).toBe(401);
+    expect(await seatsOf(event)).toBe(200);
+  });
+
+  test("rejects adding seats as a user who is not an admin", async () => {
+    const event = await saveEvent();
+
+    const res = await request(app).put(`/api/events/${event.id}/add-seats`).set("Authorization", userAuth()).send({ seats: 50 });
+
+    expect(res.status).toBe(403);
+    expect(await seatsOf(event)).toBe(200);
   });
 });
