@@ -23,7 +23,7 @@ describe("POST /api/events/:id/book", () => {
     const res = await request(app)
       .post(`/api/events/${event.id}/book`)
       .set("Authorization", `Bearer ${token}`)
-      .send({ quantity: 2 });
+      .send({ ticketCount: 2 });
 
     expect(res.status).toBe(201);
   });
@@ -31,7 +31,7 @@ describe("POST /api/events/:id/book", () => {
   test("rejects booking without a token", async () => {
     const event = await saveEvent();
 
-    const res = await request(app).post(`/api/events/${event.id}/book`).send({ quantity: 2 });
+    const res = await request(app).post(`/api/events/${event.id}/book`).send({ ticketCount: 2 });
 
     expect(res.status).toBe(401);
   });
@@ -43,7 +43,7 @@ describe("POST /api/events/:id/book", () => {
     const res = await request(app)
       .post(`/api/events/${event.id}/book`)
       .set("Authorization", `Bearer ${token}`)
-      .send({ quantity: 201 });
+      .send({ ticketCount: 201 });
 
     expect(res.status).toBe(409);
     expect(await prisma.booking.count()).toBe(0);
@@ -52,15 +52,15 @@ describe("POST /api/events/:id/book", () => {
   test("rejects booking more tickets than are left after earlier bookings", async () => {
     const event = await saveEvent();
     const token = await userToken();
-    const book = (quantity) =>
-      request(app).post(`/api/events/${event.id}/book`).set("Authorization", `Bearer ${token}`).send({ quantity });
+    const book = (ticketCount) =>
+      request(app).post(`/api/events/${event.id}/book`).set("Authorization", `Bearer ${token}`).send({ ticketCount });
 
     expect((await book(150)).status).toBe(201);
     const res = await book(51);
 
     expect(res.status).toBe(409);
-    const booked = await prisma.booking.aggregate({ where: { eventId: event.id }, _sum: { quantity: true } });
-    expect(booked._sum.quantity).toBe(150);
+    const booked = await prisma.booking.aggregate({ where: { eventId: event.id }, _sum: { ticketCount: true } });
+    expect(booked._sum.ticketCount).toBe(150);
   });
 });
 
@@ -68,17 +68,17 @@ describe("GET /api/bookings/me", () => {
   test("returns only the logged-in user's bookings, with the event", async () => {
     const event = await saveEvent();
     const token = await userToken();
-    await request(app).post(`/api/events/${event.id}/book`).set("Authorization", `Bearer ${token}`).send({ quantity: 2 });
+    await request(app).post(`/api/events/${event.id}/book`).set("Authorization", `Bearer ${token}`).send({ ticketCount: 2 });
 
     // someone else's booking, which must not show up
     const other = await prisma.user.create({ data: { name: "Ravi", email: "ravi@example.com", password: "x" } });
-    await prisma.booking.create({ data: { userId: other.id, eventId: event.id, quantity: 5 } });
+    await prisma.booking.create({ data: { userId: other.id, eventId: event.id, ticketCount: 5 } });
 
     const res = await request(app).get("/api/bookings/me").set("Authorization", `Bearer ${token}`);
 
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
-    expect(res.body[0]).toMatchObject({ eventId: event.id, quantity: 2, event: { name: "Indie Night" } });
+    expect(res.body[0]).toMatchObject({ eventId: event.id, ticketCount: 2, event: { name: "Indie Night" } });
   });
 
   test("rejects listing bookings without a token", async () => {
@@ -90,7 +90,7 @@ describe("GET /api/bookings/me", () => {
 
 describe("DELETE /api/bookings/:id", () => {
   const bookAs = async (token, event) =>
-    (await request(app).post(`/api/events/${event.id}/book`).set("Authorization", `Bearer ${token}`).send({ quantity: 2 })).body;
+    (await request(app).post(`/api/events/${event.id}/book`).set("Authorization", `Bearer ${token}`).send({ ticketCount: 2 })).body;
 
   test("cancels the logged-in user's own booking", async () => {
     const event = await saveEvent();
@@ -107,7 +107,7 @@ describe("DELETE /api/bookings/:id", () => {
     const event = await saveEvent();
     const token = await userToken();
     const other = await prisma.user.create({ data: { name: "Ravi", email: "ravi@example.com", password: "x" } });
-    const theirs = await prisma.booking.create({ data: { userId: other.id, eventId: event.id, quantity: 5 } });
+    const theirs = await prisma.booking.create({ data: { userId: other.id, eventId: event.id, ticketCount: 5 } });
 
     const res = await request(app).delete(`/api/bookings/${theirs.id}`).set("Authorization", `Bearer ${token}`);
 

@@ -150,10 +150,10 @@ app.post("/api/events/:id/book", requireLogin, async (req, res) => {
   const eventId = Number(req.params.id);
   if (!Number.isInteger(eventId)) return res.status(404).json({ error: "Event not found" });
 
-  const { quantity } = req.body ?? {};
-  if (!Number.isInteger(quantity) || quantity < 1) return res.status(400).json({ error: "Invalid: quantity" });
+  const { ticketCount } = req.body ?? {};
+  if (!Number.isInteger(ticketCount) || ticketCount < 1) return res.status(400).json({ error: "Invalid: ticketCount" });
 
-  const result = await new SeatBooking(prisma, { userId: Number(req.user.sub), eventId, quantity }).book();
+  const result = await new SeatBooking(prisma, { userId: Number(req.user.sub), eventId, ticketCount }).book();
   if (result.error === "not-found") return res.status(404).json({ error: "Event not found" });
   if (result.error === "sold-out") return res.status(409).json({ error: `Only ${result.left} seats left` });
   res.status(201).json(result.booking);
