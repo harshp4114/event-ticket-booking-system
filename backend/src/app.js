@@ -64,6 +64,12 @@ app.get("/api/events", async (_req, res) => {
 
 app.post("/api/events", requireAdmin, async (req, res) => {
   const { name, venue, date, price, totalSeats } = req.body ?? {};
+  const fields = { name, venue, date, price, totalSeats };
+
+  // present check, not truthy, so a free event with price 0 still goes through
+  const missing = Object.keys(fields).filter((key) => [undefined, null, ""].includes(fields[key]));
+  if (missing.length) return res.status(400).json({ error: `Missing: ${missing.join(", ")}` });
+
   const event = await prisma.event.create({ data: { name, venue, date, price, totalSeats } });
   res.status(201).json(event);
 });
