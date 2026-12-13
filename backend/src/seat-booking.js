@@ -15,7 +15,7 @@ class SeatBooking {
       if (!event) return { error: "not-found" };
       if (event.date <= new Date()) return { error: "past" };
 
-      const booked = await tx.booking.aggregate({ where: { eventId: this.eventId }, _sum: { ticketCount: true } });
+      const booked = await tx.booking.aggregate({ where: { eventId: this.eventId, status: "confirmed" }, _sum: { ticketCount: true } });
       const left = event.totalSeats - (booked._sum.ticketCount ?? 0);
       if (this.ticketCount > left) return { error: "sold-out", left };
 

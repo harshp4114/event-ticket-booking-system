@@ -162,7 +162,7 @@ describe("GET /api/bookings/me", () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
-    expect(res.body[0]).toMatchObject({ eventId: event.id, ticketCount: 2, status: "booked", event: { name: "Indie Night" } });
+    expect(res.body[0]).toMatchObject({ eventId: event.id, ticketCount: 2, status: "confirmed", event: { name: "Indie Night" } });
   });
 
   test("rejects listing bookings without a token", async () => {

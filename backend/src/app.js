@@ -7,6 +7,7 @@ const { prisma } = require("./db");
 const { Email } = require("./email");
 const { EventInput } = require("./event-input");
 const { EventSearch } = require("./event-search");
+const { BookingCancel } = require("./booking-cancel");
 const { SeatBooking } = require("./seat-booking");
 
 // soft-deleted events stay in db for bookings but are hidden everywhere else
@@ -172,24 +173,25 @@ app.get("/api/bookings/me", requireLogin, async (req, res) => {
     // soonest event first, like the events list
     orderBy: { event: { date: "asc" } },
   });
-  const withStatus = bookings.map((b) => ({ ...b, status: b.event.deletedAt ? "event_cancelled" : "booked" }));
+  // stored status, except bookings of an admin-deleted event show as event_cancelled
+  const withStatus = bookings.map((b) => ({ ...b, status: b.event.deletedAt ? "event_cancelled" : b.status }));
   res.status(200).json(withStatus);
 });
+
+const cancelRefusals = {
+  "already-cancelled": "Booking is already cancelled",
+  "event-cancelled": "Event was cancelled, booking can't be cancelled",
+  started: "Event has already started, booking can't be cancelled",
+};
 
 app.delete("/api/bookings/:id", requireLogin, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(404).json({ error: "Booking not found" });
 
-  // match owner too, so someone else's booking looks like it doesn't exist
-  const mine = { id, userId: Number(req.user.sub) };
-  // event check in same delete, so a cancel can't slip past an event being cancelled
-  const { count } = await prisma.booking.deleteMany({ where: { ...mine, event: notDeleted } });
-  if (count) return res.status(204).end();
-
-  // nothing deleted: either not theirs, or kept as record of a cancelled event
-  const kept = await prisma.booking.findFirst({ where: mine });
-  if (kept) return res.status(409).json({ error: "Event was cancelled, booking can't be cancelled" });
-  res.status(404).json({ error: "Booking not found" });
+  const result = await new BookingCancel(prisma, { id, userId: Number(req.user.sub) }).run();
+  if (result.ok) return res.status(204).end();
+  if (result.error === "not-found") return res.status(404).json({ error: "Booking not found" });
+  res.status(409).json({ error: cancelRefusals[result.error] });
 });
 
 module.exports = { app };
