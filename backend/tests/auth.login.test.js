@@ -13,4 +13,16 @@ describe("POST /api/auth/login", () => {
 
     expect(res.status).toBe(200);
   });
+
+  test("rejects a wrong password", async () => {
+    await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Asha Rao", email: "asha@example.com", password: "s3cret-pass" });
+
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "asha@example.com", password: "wrong-pass" });
+
+    expect(res.status).toBe(401);
+  });
 });
