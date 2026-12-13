@@ -55,8 +55,10 @@ app.post("/api/auth/login", loginLimit, async (req, res) => {
   res.status(200).json({ token });
 });
 
-app.get("/api/events", (_req, res) => {
-  res.status(200).json([]);
+app.get("/api/events", async (_req, res) => {
+  // soonest first; without an order postgres may return rows in any order
+  const events = await prisma.event.findMany({ orderBy: { date: "asc" } });
+  res.status(200).json(events);
 });
 
 app.post("/api/events", async (req, res) => {
