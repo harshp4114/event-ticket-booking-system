@@ -5,6 +5,7 @@ const jwt = require("jsonwebtoken");
 const { requireAdmin } = require("./auth");
 const { prisma } = require("./db");
 const { Email } = require("./email");
+const { EventInput } = require("./event-input");
 
 const app = express();
 app.use(express.json());
@@ -63,14 +64,15 @@ app.get("/api/events", async (_req, res) => {
 });
 
 app.post("/api/events", requireAdmin, async (req, res) => {
-  const { name, venue, date, price, totalSeats } = req.body ?? {};
-  const fields = { name, venue, date, price, totalSeats };
+  const input = new EventInput(req.body);
 
-  // present check, not truthy, so a free event with price 0 still goes through
-  const missing = Object.keys(fields).filter((key) => [undefined, null, ""].includes(fields[key]));
+  const missing = input.missing();
   if (missing.length) return res.status(400).json({ error: `Missing: ${missing.join(", ")}` });
 
-  const event = await prisma.event.create({ data: { name, venue, date, price, totalSeats } });
+  const invalid = input.invalid();
+  if (invalid.length) return res.status(400).json({ error: `Invalid: ${invalid.join(", ")}` });
+
+  const event = await prisma.event.create({ data: input.data() });
   res.status(201).json(event);
 });
 
