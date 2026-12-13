@@ -74,6 +74,14 @@ app.get("/api/events/search", async (req, res) => {
   res.status(200).json(events);
 });
 
+// after /search, else "search" is read as an id
+app.get("/api/events/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const event = Number.isInteger(id) ? await prisma.event.findUnique({ where: { id } }) : null;
+  if (!event) return res.status(404).json({ error: "Event not found" });
+  res.status(200).json(event);
+});
+
 app.post("/api/events", requireAdmin, async (req, res) => {
   const input = new EventInput(req.body);
 
