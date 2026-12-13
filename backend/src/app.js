@@ -32,7 +32,14 @@ app.post("/api/auth/register", async (req, res) => {
   res.status(201).end();
 });
 
-app.post("/api/auth/login", (_req, res) => {
+app.post("/api/auth/login", async (req, res) => {
+  const { email, password } = req.body ?? {};
+  const user = await prisma.user.findUnique({ where: { email: new Email(email).value } });
+
+  // same reply for unknown email and wrong password, so emails can't be probed
+  if (!user || !(await bcrypt.compare(password, user.password))) {
+    return res.status(401).json({ error: "Invalid email or password" });
+  }
   res.status(200).end();
 });
 
