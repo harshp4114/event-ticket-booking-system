@@ -16,8 +16,9 @@ const { SeatsLeft } = require("./seats-left");
 const notDeleted = { deletedAt: null };
 
 const app = express();
-// frontend sites allowed to call the api; local vite dev server by default
-app.use(allowOrigins(process.env.CORS_ORIGINS ?? "http://localhost:5173"));
+// frontend sites allowed to call the api: local vite dev server and the hosted frontend; CORS_ORIGINS replaces this list
+const builtInOrigins = "http://localhost:5173,https://event-ticket-booking-system-1-ydna.onrender.com";
+app.use(allowOrigins(process.env.CORS_ORIGINS ?? builtInOrigins));
 app.use(express.json());
 
 app.get("/health", async (_req, res) => {

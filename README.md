@@ -171,7 +171,8 @@ ADMIN_NAME="Admin"
 ADMIN_EMAIL="admin@example.com"
 ADMIN_PASSWORD="<choose a password>"
 
-# frontend sites allowed to call this api, comma separated (default: http://localhost:5173)
+# frontend sites allowed to call this api, comma separated; replaces the built-in list
+# (built-in: http://localhost:5173 and https://event-ticket-booking-system-1-ydna.onrender.com)
 # CORS_ORIGINS="http://localhost:5173,https://<your-frontend-site>"
 ```
 
@@ -211,7 +212,7 @@ npm run dev                 # app on http://localhost:5173
 | `https://event-ticket-booking-system-jcys.onrender.com` | the hosted backend on Render |
 
 - Vite reads `frontend/.env` when the dev server starts or the app is built. After changing it, restart `npm run dev`, or rebuild for production.
-- The frontend runs on a different site from the backend, so the backend has to allow it. `CORS_ORIGINS` in the backend's environment lists the allowed sites. The local dev site, `http://localhost:5173`, is allowed by default.
+- The frontend runs on a different site from the backend, so the backend has to allow it. `CORS_ORIGINS` in the backend's environment lists the allowed sites. Allowed by default: the local dev site, `http://localhost:5173`, and the hosted frontend, `https://event-ticket-booking-system-1-ydna.onrender.com`. Setting `CORS_ORIGINS` replaces that list.
 - When you host the frontend somewhere, set `VITE_API_URL` in that host's build settings, and add the frontend's own address to the hosted backend's `CORS_ORIGINS`.
 - **On Render's free plan the backend sleeps when idle.** The first request after a while can take up to a minute while it wakes up.
 
