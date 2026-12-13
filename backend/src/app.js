@@ -6,6 +6,7 @@ const { requireAdmin } = require("./auth");
 const { prisma } = require("./db");
 const { Email } = require("./email");
 const { EventInput } = require("./event-input");
+const { EventSearch } = require("./event-search");
 
 const app = express();
 app.use(express.json());
@@ -60,6 +61,16 @@ app.post("/api/auth/login", loginLimit, async (req, res) => {
 app.get("/api/events", async (_req, res) => {
   // soonest first; without an order postgres may return rows in any order
   const events = await prisma.event.findMany({ orderBy: { date: "asc" } });
+  res.status(200).json(events);
+});
+
+app.get("/api/events/search", async (req, res) => {
+  const search = new EventSearch(req.query);
+
+  const badDates = search.badDates();
+  if (badDates.length) return res.status(400).json({ error: `Invalid: ${badDates.join(", ")}` });
+
+  const events = await prisma.event.findMany({ where: search.where(), orderBy: { date: "asc" } });
   res.status(200).json(events);
 });
 
