@@ -103,24 +103,6 @@ app.post("/api/events", requireAdmin, async (req, res) => {
   res.status(201).json(event);
 });
 
-app.patch("/api/events/:id", requireAdmin, async (req, res) => {
-  const id = Number(req.params.id);
-  if (!Number.isInteger(id)) return res.status(404).json({ error: "Event not found" });
-
-  const input = new EventInput(req.body);
-  const invalid = input.invalidSent();
-  if (invalid.length) return res.status(400).json({ error: `Invalid: ${invalid.join(", ")}` });
-
-  try {
-    const event = await prisma.event.update({ where: { id, ...notDeleted }, data: input.data() });
-    res.status(200).json(event);
-  } catch (err) {
-    // P2025: no event with that id
-    if (err.code === "P2025") return res.status(404).json({ error: "Event not found" });
-    throw err;
-  }
-});
-
 app.delete("/api/events/:id", requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(404).json({ error: "Event not found" });

@@ -38,7 +38,6 @@ export default function App() {
             <Route path="bookings" element={<MyBookingsPage />} />
             <Route path="admin" element={<RequireAdmin><AdminEventsPage /></RequireAdmin>} />
             <Route path="admin/events/new" element={<RequireAdmin><EventFormPage /></RequireAdmin>} />
-            <Route path="admin/events/:id/edit" element={<RequireAdmin><EventFormPage /></RequireAdmin>} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

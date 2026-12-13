@@ -168,37 +168,14 @@ describe("GET /api/events/search", () => {
 });
 
 describe("PATCH /api/events/:id", () => {
-  const saveEvent = () =>
-    prisma.event.create({
+  test("event details can't be edited, even by an admin", async () => {
+    const event = await prisma.event.create({
       data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2099-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
     });
 
-  test("updates only the fields sent, as an admin", async () => {
-    const event = await saveEvent();
-    const token = await tokenFor("admin");
+    const res = await request(app).patch(`/api/events/${event.id}`).set("Authorization", adminAuth()).send({ price: 599 });
 
-    const res = await request(app).patch(`/api/events/${event.id}`).set("Authorization", `Bearer ${token}`).send({ price: 599 });
-
-    expect(res.status).toBe(200);
-    expect(await prisma.event.findUnique({ where: { id: event.id } })).toMatchObject({ name: "Indie Night", price: 599 });
-  });
-
-  test("rejects updating without a token", async () => {
-    const event = await saveEvent();
-
-    const res = await request(app).patch(`/api/events/${event.id}`).send({ price: 599 });
-
-    expect(res.status).toBe(401);
-    expect((await prisma.event.findUnique({ where: { id: event.id } })).price).toBe(499);
-  });
-
-  test("rejects updating as a user who is not an admin", async () => {
-    const event = await saveEvent();
-    const token = await tokenFor("user");
-
-    const res = await request(app).patch(`/api/events/${event.id}`).set("Authorization", `Bearer ${token}`).send({ price: 599 });
-
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(404);
     expect((await prisma.event.findUnique({ where: { id: event.id } })).price).toBe(499);
   });
 });

@@ -35,10 +35,6 @@ export class Api {
     return this.request(path, { method: 'POST', body })
   }
 
-  patch(path, body) {
-    return this.request(path, { method: 'PATCH', body })
-  }
-
   put(path, body) {
     return this.request(path, { method: 'PUT', body })
   }
