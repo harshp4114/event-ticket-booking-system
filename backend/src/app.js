@@ -9,7 +9,9 @@ app.get("/health", async (_req, res) => {
   res.json({ ok: true });
 });
 
-app.post("/api/auth/register", (_req, res) => {
+app.post("/api/auth/register", async (req, res) => {
+  const { name, email, password } = req.body;
+  await prisma.user.create({ data: { name, email, password } });
   res.status(201).end();
 });
 
