@@ -149,7 +149,7 @@ describe("GET /api/bookings/me", () => {
 
     // someone else's booking, which must not show up
     const other = await prisma.user.create({ data: { name: "Ravi", email: "ravi@example.com", password: "x" } });
-    await prisma.booking.create({ data: { userId: other.id, eventId: event.id, ticketCount: 5 } });
+    await prisma.booking.create({ data: { userId: other.id, eventId: event.id, ticketCount: 5, totalPrice: 2495 } });
 
     const res = await request(app).get("/api/bookings/me").set("Authorization", `Bearer ${token}`);
 
@@ -184,7 +184,7 @@ describe("DELETE /api/bookings/:id", () => {
     const event = await saveEvent();
     const token = await userToken();
     const other = await prisma.user.create({ data: { name: "Ravi", email: "ravi@example.com", password: "x" } });
-    const theirs = await prisma.booking.create({ data: { userId: other.id, eventId: event.id, ticketCount: 5 } });
+    const theirs = await prisma.booking.create({ data: { userId: other.id, eventId: event.id, ticketCount: 5, totalPrice: 2495 } });
 
     const res = await request(app).delete(`/api/bookings/${theirs.id}`).set("Authorization", `Bearer ${token}`);
 

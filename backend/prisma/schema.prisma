@@ -33,10 +33,19 @@ model Event {
 }
 
 model Booking {
-  id          Int   @id @default(autoincrement())
-  user        User  @relation(fields: [userId], references: [id])
+  id          Int           @id @default(autoincrement())
+  user        User          @relation(fields: [userId], references: [id])
   userId      Int
-  event       Event @relation(fields: [eventId], references: [id])
+  event       Event         @relation(fields: [eventId], references: [id])
   eventId     Int
   ticketCount Int
+  // ticket price at booking time x ticketCount, in whole rupees; later price changes don't touch it
+  totalPrice  Int
+  bookedAt    DateTime      @default(now())
+  status      BookingStatus @default(confirmed)
+}
+
+enum BookingStatus {
+  confirmed
+  cancelled
 }

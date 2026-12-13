@@ -255,7 +255,7 @@ describe("DELETE /api/events/:id", () => {
   test("deletes an event that has bookings, and shows them as event cancelled", async () => {
     const event = await saveEvent();
     const user = await prisma.user.create({ data: { name: "Asha Rao", email: "asha@example.com", password: "x" } });
-    const booking = await prisma.booking.create({ data: { userId: user.id, eventId: event.id, ticketCount: 2 } });
+    const booking = await prisma.booking.create({ data: { userId: user.id, eventId: event.id, ticketCount: 2, totalPrice: 998 } });
 
     const res = await request(app).delete(`/api/events/${event.id}`).set("Authorization", adminAuth());
 

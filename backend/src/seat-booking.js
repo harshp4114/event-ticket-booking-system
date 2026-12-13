@@ -11,7 +11,7 @@ class SeatBooking {
   async book() {
     return this.prisma.$transaction(async (tx) => {
       // lock event row so two people can't both take the last seats
-      const [event] = await tx.$queryRaw`SELECT "totalSeats", "date" FROM "Event" WHERE id = ${this.eventId} AND "deletedAt" IS NULL FOR UPDATE`;
+      const [event] = await tx.$queryRaw`SELECT "totalSeats", "date", "price" FROM "Event" WHERE id = ${this.eventId} AND "deletedAt" IS NULL FOR UPDATE`;
       if (!event) return { error: "not-found" };
       if (event.date <= new Date()) return { error: "past" };
 
@@ -20,7 +20,13 @@ class SeatBooking {
       if (this.ticketCount > left) return { error: "sold-out", left };
 
       const booking = await tx.booking.create({
-        data: { userId: this.userId, eventId: this.eventId, ticketCount: this.ticketCount },
+        data: {
+          userId: this.userId,
+          eventId: this.eventId,
+          ticketCount: this.ticketCount,
+          // price read under the lock, so total matches price at booking time
+          totalPrice: event.price * this.ticketCount,
+        },
       });
       return { booking };
     });
