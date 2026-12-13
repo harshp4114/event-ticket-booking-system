@@ -63,3 +63,27 @@ describe("POST /api/events/:id/book", () => {
     expect(booked._sum.quantity).toBe(150);
   });
 });
+
+describe("GET /api/bookings/me", () => {
+  test("returns only the logged-in user's bookings, with the event", async () => {
+    const event = await saveEvent();
+    const token = await userToken();
+    await request(app).post(`/api/events/${event.id}/book`).set("Authorization", `Bearer ${token}`).send({ quantity: 2 });
+
+    // someone else's booking, which must not show up
+    const other = await prisma.user.create({ data: { name: "Ravi", email: "ravi@example.com", password: "x" } });
+    await prisma.booking.create({ data: { userId: other.id, eventId: event.id, quantity: 5 } });
+
+    const res = await request(app).get("/api/bookings/me").set("Authorization", `Bearer ${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0]).toMatchObject({ eventId: event.id, quantity: 2, event: { name: "Indie Night" } });
+  });
+
+  test("rejects listing bookings without a token", async () => {
+    const res = await request(app).get("/api/bookings/me");
+
+    expect(res.status).toBe(401);
+  });
+});
