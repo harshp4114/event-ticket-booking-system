@@ -27,6 +27,8 @@ model Event {
   date       DateTime
   price      Int
   totalSeats Int
+  // set when an admin deletes it; row kept so bookings can show it as cancelled
+  deletedAt  DateTime?
   bookings   Booking[]
 }
 

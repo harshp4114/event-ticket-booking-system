@@ -10,7 +10,8 @@ class EventSearch {
 
   where() {
     const { name, venue, from, to } = this.query;
-    const where = {};
+    // soft-deleted events never show in search
+    const where = { deletedAt: null };
     if (name) where.name = { contains: name, mode: "insensitive" };
     if (venue) where.venue = { contains: venue, mode: "insensitive" };
     if (from || to) {

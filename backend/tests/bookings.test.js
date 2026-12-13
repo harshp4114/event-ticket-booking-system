@@ -63,6 +63,20 @@ describe("POST /api/events/:id/book", () => {
     expect(booked._sum.ticketCount).toBe(150);
   });
 
+  test("answers 404 when booking a deleted event", async () => {
+    const event = await saveEvent();
+    await prisma.event.update({ where: { id: event.id }, data: { deletedAt: new Date() } });
+    const token = await userToken();
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ ticketCount: 2 });
+
+    expect(res.status).toBe(404);
+    expect(await prisma.booking.count()).toBe(0);
+  });
+
   test("allows booking exactly the seats that are left", async () => {
     const event = await saveEvent();
     const token = await userToken();
@@ -103,7 +117,7 @@ describe("GET /api/bookings/me", () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
-    expect(res.body[0]).toMatchObject({ eventId: event.id, ticketCount: 2, event: { name: "Indie Night" } });
+    expect(res.body[0]).toMatchObject({ eventId: event.id, ticketCount: 2, status: "booked", event: { name: "Indie Night" } });
   });
 
   test("rejects listing bookings without a token", async () => {

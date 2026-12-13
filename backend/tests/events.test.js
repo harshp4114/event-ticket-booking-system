@@ -195,14 +195,28 @@ describe("DELETE /api/events/:id", () => {
       data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2027-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
     });
 
-  test("deletes an event, as an admin", async () => {
+  test("soft-deletes an event, as an admin", async () => {
     const event = await saveEvent();
     const token = await tokenFor("admin");
 
     const res = await request(app).delete(`/api/events/${event.id}`).set("Authorization", `Bearer ${token}`);
 
     expect(res.status).toBe(204);
-    expect(await prisma.event.findUnique({ where: { id: event.id } })).toBeNull();
+    // row kept, marked deleted
+    expect((await prisma.event.findUnique({ where: { id: event.id } })).deletedAt).not.toBeNull();
+  });
+
+  test("hides a deleted event from list, search and single event", async () => {
+    const event = await saveEvent();
+    await request(app).delete(`/api/events/${event.id}`).set("Authorization", adminAuth());
+
+    const list = await request(app).get("/api/events").set("Authorization", userAuth());
+    const search = await request(app).get("/api/events/search").query({ name: "indie" }).set("Authorization", userAuth());
+    const single = await request(app).get(`/api/events/${event.id}`).set("Authorization", userAuth());
+
+    expect(list.body).toEqual([]);
+    expect(search.body).toEqual([]);
+    expect(single.status).toBe(404);
   });
 
   test("rejects deleting without a token", async () => {
@@ -224,16 +238,17 @@ describe("DELETE /api/events/:id", () => {
     expect(await prisma.event.findUnique({ where: { id: event.id } })).not.toBeNull();
   });
 
-  test("refuses to delete an event that has bookings, and keeps both", async () => {
+  test("deletes an event that has bookings, and shows them as event cancelled", async () => {
     const event = await saveEvent();
     const user = await prisma.user.create({ data: { name: "Asha Rao", email: "asha@example.com", password: "x" } });
     const booking = await prisma.booking.create({ data: { userId: user.id, eventId: event.id, ticketCount: 2 } });
 
     const res = await request(app).delete(`/api/events/${event.id}`).set("Authorization", adminAuth());
 
-    expect(res.status).toBe(409);
-    expect(await prisma.event.findUnique({ where: { id: event.id } })).not.toBeNull();
-    expect(await prisma.booking.findUnique({ where: { id: booking.id } })).not.toBeNull();
+    expect(res.status).toBe(204);
+    const ashaAuth = `Bearer ${jwt.sign({ sub: String(user.id), role: "user" }, process.env.JWT_SECRET)}`;
+    const mine = await request(app).get("/api/bookings/me").set("Authorization", ashaAuth);
+    expect(mine.body).toEqual([expect.objectContaining({ id: booking.id, ticketCount: 2, status: "event_cancelled" })]);
   });
 });
 

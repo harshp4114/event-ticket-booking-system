@@ -9,6 +9,9 @@ const { EventInput } = require("./event-input");
 const { EventSearch } = require("./event-search");
 const { SeatBooking } = require("./seat-booking");
 
+// soft-deleted events stay in db for bookings but are hidden everywhere else
+const notDeleted = { deletedAt: null };
+
 const app = express();
 app.use(express.json());
 
@@ -61,7 +64,7 @@ app.post("/api/auth/login", loginLimit, async (req, res) => {
 
 app.get("/api/events", requireLogin, async (_req, res) => {
   // soonest first; without an order postgres may return rows in any order
-  const events = await prisma.event.findMany({ orderBy: { date: "asc" } });
+  const events = await prisma.event.findMany({ where: notDeleted, orderBy: { date: "asc" } });
   res.status(200).json(events);
 });
 
@@ -78,7 +81,7 @@ app.get("/api/events/search", requireLogin, async (req, res) => {
 // after /search, else "search" is read as an id
 app.get("/api/events/:id", requireLogin, async (req, res) => {
   const id = Number(req.params.id);
-  const event = Number.isInteger(id) ? await prisma.event.findUnique({ where: { id } }) : null;
+  const event = Number.isInteger(id) ? await prisma.event.findUnique({ where: { id, ...notDeleted } }) : null;
   if (!event) return res.status(404).json({ error: "Event not found" });
   res.status(200).json(event);
 });
@@ -105,7 +108,7 @@ app.patch("/api/events/:id", requireAdmin, async (req, res) => {
   if (invalid.length) return res.status(400).json({ error: `Invalid: ${invalid.join(", ")}` });
 
   try {
-    const event = await prisma.event.update({ where: { id }, data: input.data() });
+    const event = await prisma.event.update({ where: { id, ...notDeleted }, data: input.data() });
     res.status(200).json(event);
   } catch (err) {
     // P2025: no event with that id
@@ -119,7 +122,8 @@ app.delete("/api/events/:id", requireAdmin, async (req, res) => {
   if (!Number.isInteger(id)) return res.status(404).json({ error: "Event not found" });
 
   try {
-    await prisma.event.delete({ where: { id } });
+    // soft delete: bookings keep pointing at it and show as event cancelled
+    await prisma.event.update({ where: { id, ...notDeleted }, data: { deletedAt: new Date() } });
   } catch (err) {
     // P2025: no event with that id
     if (err.code === "P2025") return res.status(404).json({ error: "Event not found" });
@@ -137,7 +141,7 @@ app.put("/api/events/:id/add-seats", requireAdmin, async (req, res) => {
 
   try {
     // increment in db, so a booking at the same moment can't be lost
-    const event = await prisma.event.update({ where: { id }, data: { totalSeats: { increment: seats } } });
+    const event = await prisma.event.update({ where: { id, ...notDeleted }, data: { totalSeats: { increment: seats } } });
     res.status(200).json(event);
   } catch (err) {
     // P2025: no event with that id
@@ -166,7 +170,8 @@ app.get("/api/bookings/me", requireLogin, async (req, res) => {
     // soonest event first, like the events list
     orderBy: { event: { date: "asc" } },
   });
-  res.status(200).json(bookings);
+  const withStatus = bookings.map((b) => ({ ...b, status: b.event.deletedAt ? "event_cancelled" : "booked" }));
+  res.status(200).json(withStatus);
 });
 
 app.delete("/api/bookings/:id", requireLogin, async (req, res) => {

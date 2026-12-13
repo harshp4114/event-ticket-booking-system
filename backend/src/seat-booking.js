@@ -11,7 +11,7 @@ class SeatBooking {
   async book() {
     return this.prisma.$transaction(async (tx) => {
       // lock event row so two people can't both take the last seats
-      const [event] = await tx.$queryRaw`SELECT "totalSeats" FROM "Event" WHERE id = ${this.eventId} FOR UPDATE`;
+      const [event] = await tx.$queryRaw`SELECT "totalSeats" FROM "Event" WHERE id = ${this.eventId} AND "deletedAt" IS NULL FOR UPDATE`;
       if (!event) return { error: "not-found" };
 
       const booked = await tx.booking.aggregate({ where: { eventId: this.eventId }, _sum: { ticketCount: true } });
