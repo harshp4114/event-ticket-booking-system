@@ -36,15 +36,44 @@ describe("GET /api/events", () => {
 });
 
 describe("POST /api/events", () => {
+  const indieNight = {
+    name: "Indie Night",
+    venue: "Blue Frog, Mumbai",
+    date: "2027-01-20T19:00:00.000Z",
+    price: 499,
+    totalSeats: 200,
+  };
+
+  // register and log in through the api; role set in db since register can't make admins
+  async function tokenFor(role) {
+    const email = `${role}@example.com`;
+    await request(app).post("/api/auth/register").send({ name: role, email, password: "s3cret-pass" });
+    await prisma.user.update({ where: { email }, data: { role } });
+    const res = await request(app).post("/api/auth/login").send({ email, password: "s3cret-pass" });
+    return res.body.token;
+  }
+
   test("adds an event", async () => {
-    const res = await request(app).post("/api/events").send({
-      name: "Indie Night",
-      venue: "Blue Frog, Mumbai",
-      date: "2027-01-20T19:00:00.000Z",
-      price: 499,
-      totalSeats: 200,
-    });
+    const token = await tokenFor("admin");
+
+    const res = await request(app).post("/api/events").set("Authorization", `Bearer ${token}`).send(indieNight);
 
     expect(res.status).toBe(201);
+  });
+
+  test("rejects adding an event without a token", async () => {
+    const res = await request(app).post("/api/events").send(indieNight);
+
+    expect(res.status).toBe(401);
+    expect(await prisma.event.count()).toBe(0);
+  });
+
+  test("rejects adding an event as a user who is not an admin", async () => {
+    const token = await tokenFor("user");
+
+    const res = await request(app).post("/api/events").set("Authorization", `Bearer ${token}`).send(indieNight);
+
+    expect(res.status).toBe(403);
+    expect(await prisma.event.count()).toBe(0);
   });
 });
