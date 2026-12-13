@@ -1,5 +1,6 @@
 const bcrypt = require("bcrypt");
 const express = require("express");
+const { rateLimit } = require("express-rate-limit");
 const jwt = require("jsonwebtoken");
 const { prisma } = require("./db");
 const { Email } = require("./email");
@@ -31,7 +32,15 @@ app.post("/api/auth/register", async (req, res) => {
   res.status(201).end();
 });
 
-app.post("/api/auth/login", async (req, res) => {
+const loginLimit = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { error: "Too many login attempts, try again later" },
+});
+
+app.post("/api/auth/login", loginLimit, async (req, res) => {
   const { email, password } = req.body ?? {};
   if (!email || !password) return res.status(400).json({ error: "Email and password are required" });
 
