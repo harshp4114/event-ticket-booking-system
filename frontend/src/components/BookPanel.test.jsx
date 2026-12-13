@@ -14,36 +14,65 @@ const event = (overrides) => ({
   ...overrides,
 })
 
+const ticketInput = () => screen.getByRole('spinbutton', { name: /tickets/i })
+const bookButton = () => screen.getByRole('button', { name: /book/i })
+
 describe('BookPanel', () => {
-  test('books the chosen number of tickets for an event on sale', async () => {
+  test('books the number of tickets typed in', async () => {
     const onBook = vi.fn()
     render(<BookPanel event={event()} onBook={onBook} />)
 
-    await userEvent.selectOptions(screen.getByLabelText(/tickets/i), '3')
-    await userEvent.click(screen.getByRole('button', { name: /book/i }))
+    await userEvent.clear(ticketInput())
+    await userEvent.type(ticketInput(), '25')
+    await userEvent.click(bookButton())
 
-    expect(onBook).toHaveBeenCalledWith(3)
+    expect(onBook).toHaveBeenCalledWith(25)
   })
 
-  test('offers at most the seats left, and never more than 10', () => {
-    const { rerender } = render(<BookPanel event={event({ seatsLeft: 3 })} onBook={() => {}} />)
-    expect(screen.getAllByRole('option').map((o) => o.value)).toEqual(['1', '2', '3'])
+  test('steps with - and + between 1 and the seats left', async () => {
+    render(<BookPanel event={event({ seatsLeft: 2 })} onBook={() => {}} />)
+    const fewer = screen.getByRole('button', { name: /one fewer/i })
+    const more = screen.getByRole('button', { name: /one more/i })
 
-    rerender(<BookPanel event={event({ seatsLeft: 142 })} onBook={() => {}} />)
-    expect(screen.getAllByRole('option')).toHaveLength(10)
+    expect(ticketInput()).toHaveValue(1)
+    expect(fewer).toBeDisabled()
+
+    await userEvent.click(more)
+    expect(ticketInput()).toHaveValue(2)
+    expect(more).toBeDisabled()
+
+    await userEvent.click(fewer)
+    expect(ticketInput()).toHaveValue(1)
+  })
+
+  test.each([
+    ['more than the seats left', '5'],
+    ['zero', '0'],
+  ])('blocks Book for %s, and pulls the number back into range on leaving the field', async (_label, typed) => {
+    const onBook = vi.fn()
+    render(<BookPanel event={event({ seatsLeft: 3 })} onBook={onBook} />)
+
+    await userEvent.clear(ticketInput())
+    await userEvent.type(ticketInput(), typed)
+    expect(bookButton()).toBeDisabled()
+    expect(screen.getByText(/1 to 3/)).toBeInTheDocument()
+
+    await userEvent.tab()
+    expect(ticketInput()).toHaveValue(typed === '0' ? 1 : 3)
+    expect(bookButton()).toBeEnabled()
   })
 
   test('disables Book when the event is sold out', () => {
     render(<BookPanel event={event({ seatsLeft: 0 })} onBook={() => {}} />)
 
     expect(screen.getByRole('button', { name: /sold out/i })).toBeDisabled()
-    expect(screen.queryByLabelText(/tickets/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
   })
 
   test('disables Book when the event has started', () => {
     render(<BookPanel event={event({ date: new Date(Date.now() - day).toISOString() })} onBook={() => {}} />)
 
     expect(screen.getByRole('button', { name: /started/i })).toBeDisabled()
-    expect(screen.queryByLabelText(/tickets/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
   })
 })

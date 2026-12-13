@@ -1,6 +1,3 @@
-// most tickets one booking may take; the backend only caps by seats left
-export const maxTicketsPerBooking = 10
-
 // why an event can't be booked, or null when it can
 export function bookingBlock(event, now = Date.now()) {
   if (new Date(event.date).getTime() <= now) return 'Started'
