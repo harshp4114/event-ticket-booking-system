@@ -9,4 +9,8 @@ app.get("/health", async (_req, res) => {
   res.json({ ok: true });
 });
 
+app.post("/api/auth/register", (_req, res) => {
+  res.status(201).end();
+});
+
 module.exports = { app };
