@@ -62,6 +62,31 @@ describe("POST /api/events/:id/book", () => {
     const booked = await prisma.booking.aggregate({ where: { eventId: event.id }, _sum: { ticketCount: true } });
     expect(booked._sum.ticketCount).toBe(150);
   });
+
+  test("allows booking exactly the seats that are left", async () => {
+    const event = await saveEvent();
+    const token = await userToken();
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ ticketCount: 200 });
+
+    expect(res.status).toBe(201);
+  });
+
+  test.each([0, -1, 1.5, "2", undefined])("rejects a ticketCount of %p", async (ticketCount) => {
+    const event = await saveEvent();
+    const token = await userToken();
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ ticketCount });
+
+    expect(res.status).toBe(400);
+    expect(await prisma.booking.count()).toBe(0);
+  });
 });
 
 describe("GET /api/bookings/me", () => {
