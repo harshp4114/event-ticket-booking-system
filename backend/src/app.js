@@ -159,4 +159,14 @@ app.post("/api/events/:id/book", requireLogin, async (req, res) => {
   res.status(201).json(result.booking);
 });
 
+app.get("/api/bookings/me", requireLogin, async (req, res) => {
+  const bookings = await prisma.booking.findMany({
+    where: { userId: Number(req.user.sub) },
+    include: { event: true },
+    // soonest event first, like the events list
+    orderBy: { event: { date: "asc" } },
+  });
+  res.status(200).json(bookings);
+});
+
 module.exports = { app };
