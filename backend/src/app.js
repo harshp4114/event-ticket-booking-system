@@ -127,4 +127,17 @@ app.delete("/api/events/:id", requireAdmin, async (req, res) => {
   res.status(204).end();
 });
 
+app.post("/api/events/:id/book", requireLogin, async (req, res) => {
+  const eventId = Number(req.params.id);
+  const event = Number.isInteger(eventId) ? await prisma.event.findUnique({ where: { id: eventId } }) : null;
+  if (!event) return res.status(404).json({ error: "Event not found" });
+
+  const { quantity } = req.body ?? {};
+  if (!Number.isInteger(quantity) || quantity < 1) return res.status(400).json({ error: "Invalid: quantity" });
+
+  // ponytail: no seat check yet, can oversell; add with a locked seat count
+  const booking = await prisma.booking.create({ data: { userId: Number(req.user.sub), eventId, quantity } });
+  res.status(201).json(booking);
+});
+
 module.exports = { app };
