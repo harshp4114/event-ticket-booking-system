@@ -169,4 +169,14 @@ app.get("/api/bookings/me", requireLogin, async (req, res) => {
   res.status(200).json(bookings);
 });
 
+app.delete("/api/bookings/:id", requireLogin, async (req, res) => {
+  const id = Number(req.params.id);
+  // match owner too, so someone else's booking looks like it doesn't exist
+  const { count } = Number.isInteger(id)
+    ? await prisma.booking.deleteMany({ where: { id, userId: Number(req.user.sub) } })
+    : { count: 0 };
+  if (!count) return res.status(404).json({ error: "Booking not found" });
+  res.status(204).end();
+});
+
 module.exports = { app };
