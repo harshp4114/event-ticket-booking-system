@@ -336,3 +336,22 @@ describe("PUT /api/events/:id/add-seats", () => {
     expect(await seatsOf(event)).toBe(200);
   });
 });
+
+describe("seats left on events", () => {
+  test("list, search and single event show seats left, counting only confirmed bookings", async () => {
+    const event = await prisma.event.create({
+      data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2099-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
+    });
+    const user = await prisma.user.create({ data: { name: "Asha Rao", email: "asha@example.com", password: "x" } });
+    await prisma.booking.create({ data: { userId: user.id, eventId: event.id, ticketCount: 50, totalPrice: 24950 } });
+    await prisma.booking.create({ data: { userId: user.id, eventId: event.id, ticketCount: 20, totalPrice: 9980, status: "cancelled" } });
+
+    const list = await request(app).get("/api/events").set("Authorization", userAuth());
+    const search = await request(app).get("/api/events/search").query({ name: "indie" }).set("Authorization", userAuth());
+    const single = await request(app).get(`/api/events/${event.id}`).set("Authorization", userAuth());
+
+    expect(list.body[0].seatsLeft).toBe(150);
+    expect(search.body[0].seatsLeft).toBe(150);
+    expect(single.body.seatsLeft).toBe(150);
+  });
+});
