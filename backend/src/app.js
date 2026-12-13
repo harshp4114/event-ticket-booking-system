@@ -9,6 +9,7 @@ const { EventInput } = require("./event-input");
 const { EventSearch } = require("./event-search");
 const { BookingCancel } = require("./booking-cancel");
 const { SeatBooking } = require("./seat-booking");
+const { SeatsLeft } = require("./seats-left");
 
 // soft-deleted events stay in db for bookings but are hidden everywhere else
 const notDeleted = { deletedAt: null };
@@ -67,7 +68,7 @@ app.get("/api/events", requireLogin, async (_req, res) => {
   // soonest first; without an order postgres may return rows in any order
   // upcoming only; past events are over and can't be booked
   const events = await prisma.event.findMany({ where: { ...notDeleted, date: { gt: new Date() } }, orderBy: { date: "asc" } });
-  res.status(200).json(events);
+  res.status(200).json(await new SeatsLeft(prisma).addTo(events));
 });
 
 app.get("/api/events/search", requireLogin, async (req, res) => {
@@ -77,7 +78,7 @@ app.get("/api/events/search", requireLogin, async (req, res) => {
   if (badDates.length) return res.status(400).json({ error: `Invalid: ${badDates.join(", ")}` });
 
   const events = await prisma.event.findMany({ where: search.where(), orderBy: { date: "asc" } });
-  res.status(200).json(events);
+  res.status(200).json(await new SeatsLeft(prisma).addTo(events));
 });
 
 // after /search, else "search" is read as an id
@@ -85,7 +86,8 @@ app.get("/api/events/:id", requireLogin, async (req, res) => {
   const id = Number(req.params.id);
   const event = Number.isInteger(id) ? await prisma.event.findUnique({ where: { id, ...notDeleted } }) : null;
   if (!event) return res.status(404).json({ error: "Event not found" });
-  res.status(200).json(event);
+  const [withSeats] = await new SeatsLeft(prisma).addTo([event]);
+  res.status(200).json(withSeats);
 });
 
 app.post("/api/events", requireAdmin, async (req, res) => {
