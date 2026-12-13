@@ -29,4 +29,13 @@ describe("POST /api/auth/register", () => {
     expect(user.password).toBeTruthy();
     expect(user.password).not.toContain("s3cret-pass");
   });
+
+  test("gives a new user the user role, not admin", async () => {
+    await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Asha Rao", email: "asha@example.com", password: "s3cret-pass" });
+
+    const user = await prisma.user.findUnique({ where: { email: "asha@example.com" } });
+    expect(user.role).toBe("user");
+  });
 });
