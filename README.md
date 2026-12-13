@@ -57,7 +57,7 @@ These are enforced by the backend, so they hold no matter which client calls the
 
 | Part | Tools |
 |---|---|
-| Backend | Node.js 24, Express 5, Prisma 7 with the `pg` driver adapter, PostgreSQL 17, bcrypt, jsonwebtoken, express-rate-limit |
+| Backend | Node.js 24, Express 5, Prisma 7 with the `pg` driver adapter, PostgreSQL (local 17, or hosted on Neon), bcrypt, jsonwebtoken, express-rate-limit |
 | Backend tests | Jest 30 and Supertest, against a separate test database |
 | Frontend | React 19, React Router 8, Vite 8, Tailwind CSS 4, self-hosted Archivo variable font |
 | Frontend tests | Vitest 5 with React Testing Library and jsdom |
@@ -81,17 +81,19 @@ event-ticket-booking-system/
 │   │   ├── seats-left.js      # seats left per event
 │   │   ├── event-input.js     # new event validation
 │   │   ├── event-search.js    # search filters
-│   │   └── email.js           # email format + lowercase
+│   │   ├── email.js           # email format + lowercase
+│   │   └── cors.js            # which frontend sites may call the api
 │   ├── tests/                 # Jest + Supertest tests
 │   ├── .env.test              # test database settings (committed)
 │   └── .env                   # your local settings (not committed)
 ├── frontend/
-│   └── src/
-│       ├── pages/             # events, my bookings, admin, login/register
-│       ├── components/        # BookPanel (ticket counter), BookingCard, Layout
-│       ├── auth.jsx           # login state (React context)
-│       ├── api.js             # API client
-│       └── rules.js           # Book and Cancel button rules
+│   ├── src/
+│   │   ├── pages/             # events, my bookings, admin, login/register
+│   │   ├── components/        # BookPanel (ticket counter), BookingCard, Layout
+│   │   ├── auth.jsx           # login state (React context)
+│   │   ├── api.js             # API client (backend address from VITE_API_URL)
+│   │   └── rules.js           # Book and Cancel button rules
+│   └── .env.example           # VITE_API_URL: which backend to use
 ├── docs/screenshots/
 ├── DESIGN.md                  # the design system
 └── PRODUCT.md                 # product brief
@@ -102,23 +104,52 @@ event-ticket-booking-system/
 ### What you need
 
 - **Node.js 22 or newer** (built and tested on 24). The backend uses Node's built-in `--env-file`, `--watch` and `process.loadEnvFile`.
-- **PostgreSQL 15 or newer** (built and tested on 17), running on `localhost:5432`.
+- **PostgreSQL 15 or newer** (built and tested on 17), running on `localhost:5432`. The tests always need it.
+- **For the app's own database, either** that same local PostgreSQL **or** a free hosted [Neon](https://neon.tech) Postgres database (tested on Neon's Postgres 18). See [Option B](#option-b-neon-hosted-postgresql).
 
 ### 1. Get the code
 
 ```bash
-git clone <this repo's url> event-ticket-booking-system
+git clone https://github.com/harshp4114/event-ticket-booking-system.git
 cd event-ticket-booking-system
 ```
 
-### 2. Create the two databases
+### 2. Create the databases
 
-One for development, one for the tests (the tests wipe their tables before every test, so keep them apart):
+The app needs one database and the tests need another. Keep them apart: the tests wipe their tables before every test.
+
+**Test database (always local):**
+
+```bash
+createdb ticketing_test
+```
+
+**App database: pick one.**
+
+#### Option A: local PostgreSQL
 
 ```bash
 createdb ticketing_dev
-createdb ticketing_test
 ```
+
+Its `DATABASE_URL` (used in the next step) is `postgresql://<db-user>@localhost:5432/ticketing_dev`. Replace `<db-user>` with your PostgreSQL user, and add `:password` after it if your user has one.
+
+#### Option B: Neon (hosted PostgreSQL)
+
+1. Sign up at [neon.tech](https://neon.tech) and create a project. Pick a region near your users (this project uses AWS Singapore, `ap-southeast-1`).
+2. Open the project's **Connect** dialog. Keep the database `neondb`, the role `neondb_owner` and **Connection pooling** on, then copy the connection string. It looks like:
+   ```
+   postgresql://neondb_owner:<password>@ep-xxxx-pooler.<region>.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+   ```
+3. Use that whole string as `DATABASE_URL` in the next step. Use **Show password** in the dialog to copy it with the real password.
+
+Things to know with Neon:
+
+- **The pooled connection works for both the app and `prisma migrate deploy`.** If migrations ever fail through the pooler, run them once on Neon's direct connection: the same URL with `-pooler` removed from the host.
+- **Don't develop against your production data.** Neon names the default branch `production`. For local work, create a separate **branch** in Neon (for example `development`) and use that branch's connection string.
+- **Keep the URL secret.** It contains the database password. `backend/.env` is in `.gitignore`; never commit it or paste the URL into issues or chat.
+- **Optional:** the database driver warns that `sslmode=require` will mean something weaker in its next major version. Change it to `sslmode=verify-full` to keep today's behaviour (encrypted, with the certificate checked) and silence the warning.
+- **The tests never use Neon.** They read `backend/.env.test`, which points at the local `ticketing_test`. Don't point `.env.test` at Neon: the tests empty every table before each test.
 
 ### 3. Set up the backend
 
@@ -130,6 +161,7 @@ npm install          # also generates the Prisma client
 Create `backend/.env`:
 
 ```bash
+# Option A (local) or Option B (Neon connection string) from step 2
 DATABASE_URL="postgresql://<db-user>@localhost:5432/ticketing_dev"
 PORT=3000
 JWT_SECRET="<a long random string>"
@@ -138,9 +170,11 @@ JWT_SECRET="<a long random string>"
 ADMIN_NAME="Admin"
 ADMIN_EMAIL="admin@example.com"
 ADMIN_PASSWORD="<choose a password>"
+
+# frontend sites allowed to call this api, comma separated (default: http://localhost:5173)
+# CORS_ORIGINS="http://localhost:5173,https://<your-frontend-site>"
 ```
 
-- Replace `<db-user>` with your PostgreSQL user (add `:password` after it if your user has one).
 - Make a random `JWT_SECRET` with:
   ```bash
   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -150,7 +184,7 @@ ADMIN_PASSWORD="<choose a password>"
 Create the tables, add the admin account, and start the API:
 
 ```bash
-npx prisma migrate deploy   # creates the tables in ticketing_dev
+npx prisma migrate deploy   # creates the tables in your app database (local or Neon)
 npm run db:seed             # creates (or updates) the admin from .env
 npm run dev                 # API on http://localhost:3000, restarts on file changes
 ```
@@ -169,7 +203,17 @@ npm install
 npm run dev                 # app on http://localhost:5173
 ```
 
-The Vite dev server forwards every `/api` request to the backend on port 3000, so there's no CORS setup.
+**Which backend the frontend talks to** is set by `VITE_API_URL` in `frontend/.env` (copy `frontend/.env.example`):
+
+| `VITE_API_URL` | Requests go to |
+|---|---|
+| not set, or empty | the local backend, `http://localhost:3000` |
+| `https://event-ticket-booking-system-jcys.onrender.com` | the hosted backend on Render |
+
+- Vite reads `frontend/.env` when the dev server starts or the app is built. After changing it, restart `npm run dev`, or rebuild for production.
+- The frontend runs on a different site from the backend, so the backend has to allow it. `CORS_ORIGINS` in the backend's environment lists the allowed sites. The local dev site, `http://localhost:5173`, is allowed by default.
+- When you host the frontend somewhere, set `VITE_API_URL` in that host's build settings, and add the frontend's own address to the hosted backend's `CORS_ORIGINS`.
+- **On Render's free plan the backend sleeps when idle.** The first request after a while can take up to a minute while it wakes up.
 
 ### 5. Use the app
 
@@ -190,11 +234,11 @@ A fresh database has no events, so log in as the admin first and add a few.
 ## Running the tests
 
 ```bash
-cd backend && npm test      # 88 tests
-cd frontend && npm test     # 15 tests
+cd backend && npm test      # 91 tests
+cd frontend && npm test     # 21 tests
 ```
 
-- **Backend:** before the run, the tests bring `ticketing_test` up to date with the migrations; before each test, they empty every table. They refuse to run against a database whose name doesn't contain `_test`, so they can't wipe your dev data by mistake. Test files run one at a time because they share the one test database.
+- **Backend:** the tests always use the local `ticketing_test` from `.env.test`, even when the app runs on Neon. Before the run, they bring `ticketing_test` up to date with the migrations; before each test, they empty every table. They refuse to run against a database whose name doesn't contain `_test`, so they can't wipe your dev data by mistake. Test files run one at a time because they share the one test database.
 - **Frontend:** component and page tests run in jsdom with a stubbed API; no backend needed.
 
 The project was built test-first: almost every feature has a `test(...)` commit with a failing test, followed by the `feat(...)` commit that makes it pass (see `git log`).
