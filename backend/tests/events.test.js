@@ -1,3 +1,4 @@
+const jwt = require("jsonwebtoken");
 const request = require("supertest");
 const { app } = require("../src/app");
 const { prisma } = require("../src/db");
@@ -11,9 +12,12 @@ async function tokenFor(role) {
   return res.body.token;
 }
 
+// signed with test secret, no login, so this file stays under the login rate limit
+const userAuth = () => `Bearer ${jwt.sign({ sub: "1", role: "user" }, process.env.JWT_SECRET)}`;
+
 describe("GET /api/events", () => {
   test("returns an empty list when there are no events", async () => {
-    const res = await request(app).get("/api/events");
+    const res = await request(app).get("/api/events").set("Authorization", userAuth());
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual([]);
@@ -30,7 +34,7 @@ describe("GET /api/events", () => {
       },
     });
 
-    const res = await request(app).get("/api/events");
+    const res = await request(app).get("/api/events").set("Authorization", userAuth());
 
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
@@ -121,7 +125,7 @@ describe("GET /api/events/search", () => {
   );
 
   const namesFor = async (query) => {
-    const res = await request(app).get("/api/events/search").query(query);
+    const res = await request(app).get("/api/events/search").query(query).set("Authorization", userAuth());
     expect(res.status).toBe(200);
     return res.body.map((event) => event.name);
   };
@@ -226,7 +230,7 @@ describe("GET /api/events/:id", () => {
       data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2027-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
     });
 
-    const res = await request(app).get(`/api/events/${event.id}`);
+    const res = await request(app).get(`/api/events/${event.id}`).set("Authorization", userAuth());
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
@@ -240,10 +244,18 @@ describe("GET /api/events/:id", () => {
   });
 
   test("answers 404 for an event that does not exist", async () => {
-    const res = await request(app).get("/api/events/999999");
+    const res = await request(app).get("/api/events/999999").set("Authorization", userAuth());
 
     expect(res.status).toBe(404);
     // json error, not express's default not-found page
     expect(res.body).toEqual({ error: "Event not found" });
+  });
+});
+
+describe("event reads need a login", () => {
+  test.each(["/api/events", "/api/events/search", "/api/events/1"])("GET %s without a token answers 401", async (path) => {
+    const res = await request(app).get(path);
+
+    expect(res.status).toBe(401);
   });
 });
