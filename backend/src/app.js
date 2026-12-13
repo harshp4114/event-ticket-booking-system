@@ -105,4 +105,18 @@ app.patch("/api/events/:id", requireAdmin, async (req, res) => {
   }
 });
 
+app.delete("/api/events/:id", requireAdmin, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(404).json({ error: "Event not found" });
+
+  try {
+    await prisma.event.delete({ where: { id } });
+  } catch (err) {
+    // P2025: no event with that id
+    if (err.code === "P2025") return res.status(404).json({ error: "Event not found" });
+    throw err;
+  }
+  res.status(204).end();
+});
+
 module.exports = { app };
