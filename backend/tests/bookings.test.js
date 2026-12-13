@@ -161,4 +161,16 @@ describe("DELETE /api/bookings/:id", () => {
 
     expect(res.status).toBe(401);
   });
+
+  test("refuses to cancel a booking whose event was cancelled, and keeps it", async () => {
+    const event = await saveEvent();
+    const token = await userToken();
+    const booking = await bookAs(token, event);
+    await prisma.event.update({ where: { id: event.id }, data: { deletedAt: new Date() } });
+
+    const res = await request(app).delete(`/api/bookings/${booking.id}`).set("Authorization", `Bearer ${token}`);
+
+    expect(res.status).toBe(409);
+    expect(await prisma.booking.findUnique({ where: { id: booking.id } })).not.toBeNull();
+  });
 });
