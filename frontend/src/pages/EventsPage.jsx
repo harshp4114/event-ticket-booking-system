@@ -1,0 +1,224 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router'
+import { useAuth } from '../auth'
+import BookPanel from '../components/BookPanel'
+import { Button, Notice } from '../components/ui'
+import { money, when } from '../format'
+import { seatState } from '../rules'
+
+const emptyFilters = { name: '', venue: '', from: '', to: '' }
+
+class EventQuery {
+  /** Picks the list endpoint, or search when any filter is set. */
+  constructor(filters) {
+    this.filters = Object.fromEntries(Object.entries(filters).filter(([, value]) => value.trim() !== ''))
+  }
+
+  get active() {
+    return Object.keys(this.filters).length > 0
+  }
+
+  run(api) {
+    return this.active ? api.get('/events/search', this.filters) : api.get('/events')
+  }
+}
+
+// billing tier by position: the soonest headlines, the rest step down
+const tierName = ['text-4xl sm:text-5xl', 'text-4xl sm:text-5xl', 'text-3xl sm:text-4xl', 'text-3xl sm:text-4xl', 'text-3xl sm:text-4xl']
+const nameSizeFor = (index) => tierName[index - 1] ?? 'text-2xl sm:text-3xl'
+
+function SeatLine({ event }) {
+  const state = seatState(event)
+  const hot = state === 'Filling fast'
+  const done = state === 'Sold out' || state === 'Started'
+  return (
+    <p className={`billing-label ${hot ? 'text-sun' : done ? 'text-lilac/80' : 'text-lilac'}`}>
+      {done ? state : `${event.seatsLeft} of ${event.totalSeats} left · ${state}`}
+    </p>
+  )
+}
+
+function Outcome({ outcome }) {
+  if (!outcome) return null
+  if (outcome.error) return <Notice tone="onUltra">{outcome.error}</Notice>
+  return (
+    <p role="status" className="text-sm font-semibold text-sun">
+      Booked {outcome.ticketCount} {outcome.ticketCount === 1 ? 'ticket' : 'tickets'} · {money(outcome.totalPrice)}.{' '}
+      <Link to="/bookings" className="text-white underline decoration-sun decoration-2">
+        See my bookings
+      </Link>
+    </p>
+  )
+}
+
+function Headliner({ event, booking }) {
+  return (
+    <article className="grid gap-6 border-b border-ultra-line py-10 sm:py-14 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-16">
+      <div className="min-w-0">
+        <h2 className="display text-[3.75rem] break-words text-flame sm:text-[5.5rem] lg:text-[6rem]">{event.name}</h2>
+        <p className="mt-4 text-lg font-bold sm:text-xl">
+          {when(event.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {when(event.date, { hour: 'numeric', minute: '2-digit' })}
+          <span className="text-lilac"> · {event.venue}</span>
+        </p>
+      </div>
+      <div className="lg:min-w-72">
+        <p className="display text-5xl text-sun">{money(event.price)}</p>
+        <div className="mt-1">
+          <SeatLine event={event} />
+        </div>
+        <BookPanel event={event} onBook={(count) => booking.book(event, count)} busy={booking.busyId === event.id} className="mt-5" />
+        <div className="mt-3 max-w-xs">
+          <Outcome outcome={booking.outcomes[event.id]} />
+        </div>
+      </div>
+    </article>
+  )
+}
+
+function BillRow({ event, index, booking }) {
+  return (
+    <li className="grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-4 border-b border-ultra-line py-6 md:grid-cols-[6rem_1fr_auto] md:items-center md:gap-x-6">
+      <p className="billing-label text-lilac md:text-sm">
+        <span className="display block text-4xl text-white">{when(event.date, { day: '2-digit' })}</span>
+        <span className="block">{when(event.date, { month: 'short' })}</span>
+        <span className="block text-lilac/80">{when(event.date, { weekday: 'short' })}</span>
+      </p>
+      <div className="min-w-0">
+        <h3 className={`display break-words ${nameSizeFor(index)}`}>{event.name}</h3>
+        <p className="mt-1 text-lilac">
+          {event.venue} · {when(event.date, { hour: 'numeric', minute: '2-digit' })} · <span className="font-bold text-white">{money(event.price)}</span>
+        </p>
+        <div className="mt-1">
+          <SeatLine event={event} />
+        </div>
+        <div className="mt-2">
+          <Outcome outcome={booking.outcomes[event.id]} />
+        </div>
+      </div>
+      <BookPanel event={event} onBook={(count) => booking.book(event, count)} busy={booking.busyId === event.id} className="col-span-2 md:col-span-1" />
+    </li>
+  )
+}
+
+function FilterBar({ filters, onChange, onSubmit, onClear, active }) {
+  const [more, setMore] = useState(false)
+  const extraCount = ['venue', 'from', 'to'].filter((key) => filters[key]).length
+  const field = (key, label, props = {}) => (
+    <label className="block">
+      <span className="billing-label mb-1 block text-lilac">{label}</span>
+      <input
+        value={filters[key]}
+        onChange={(e) => onChange({ ...filters, [key]: e.target.value })}
+        className="h-11 w-full rounded-sm border-2 border-ultra-line bg-ultra-deep px-3 text-white placeholder:text-lilac/70 hover:border-lilac/60 focus:border-sun"
+        {...props}
+      />
+    </label>
+  )
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSubmit()
+      }}
+      className="grid gap-3 py-6 lg:grid-cols-[2fr_1.5fr_1fr_1fr_auto] lg:items-end"
+    >
+      {field('name', 'Search events', { placeholder: 'Artist or event' })}
+      {/* phones keep these folded so gigs stay on the first screen */}
+      <div id="more-filters" className={`${more ? 'grid' : 'hidden'} gap-3 sm:grid-cols-3 lg:contents`}>
+        {field('venue', 'Venue', { placeholder: 'Any venue' })}
+        {field('from', 'From', { type: 'date' })}
+        {field('to', 'To', { type: 'date' })}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" className="flex-1 lg:flex-none">
+          Search
+        </Button>
+        <Button type="button" look="ghost" aria-expanded={more} aria-controls="more-filters" onClick={() => setMore(!more)} className="lg:hidden">
+          {more ? 'Fewer filters' : `Venue & dates${extraCount ? ` (${extraCount})` : ''}`}
+        </Button>
+        {active && (
+          <Button type="button" look="ghost" onClick={onClear}>
+            Clear
+          </Button>
+        )}
+      </div>
+    </form>
+  )
+}
+
+function useBooking(api, refresh) {
+  const [busyId, setBusyId] = useState(null)
+  const [outcomes, setOutcomes] = useState({})
+
+  const book = async (event, ticketCount) => {
+    setBusyId(event.id)
+    try {
+      const booking = await api.post(`/events/${event.id}/book`, { ticketCount })
+      setOutcomes((o) => ({ ...o, [event.id]: booking }))
+    } catch (err) {
+      setOutcomes((o) => ({ ...o, [event.id]: { error: err.message } }))
+    } finally {
+      setBusyId(null)
+      // seats changed either way; show the real count
+      refresh()
+    }
+  }
+  return { book, busyId, outcomes }
+}
+
+export default function EventsPage() {
+  const { api } = useAuth()
+  const [filters, setFilters] = useState(emptyFilters)
+  const [query, setQuery] = useState(() => new EventQuery(emptyFilters))
+  const [events, setEvents] = useState(null)
+  const [error, setError] = useState('')
+
+  const load = useCallback(async () => {
+    try {
+      setEvents(await query.run(api))
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    }
+  }, [api, query])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const booking = useBooking(api, load)
+  const [headliner, ...rest] = events ?? []
+
+  return (
+    <>
+      <FilterBar
+        filters={filters}
+        onChange={setFilters}
+        onSubmit={() => setQuery(new EventQuery(filters))}
+        onClear={() => {
+          setFilters(emptyFilters)
+          setQuery(new EventQuery(emptyFilters))
+        }}
+        active={query.active}
+      />
+      <h1 className="sr-only">{query.active ? 'Search results' : 'Upcoming gigs'}</h1>
+      <Notice tone="onUltra">{error}</Notice>
+      {events === null && !error && <p className="py-16 text-lilac">Loading the bill…</p>}
+      {events?.length === 0 && (
+        <div className="py-16">
+          <p className="display text-5xl text-flame">{query.active ? 'No gigs match' : 'No gigs on the bill yet'}</p>
+          <p className="mt-3 text-lilac">{query.active ? 'Try another name, venue or a wider date range.' : 'New events show up here as soon as they are added.'}</p>
+        </div>
+      )}
+      {headliner && <Headliner event={headliner} booking={booking} />}
+      {rest.length > 0 && (
+        <ol aria-label="More gigs">
+          {rest.map((event, i) => (
+            <BillRow key={event.id} event={event} index={i + 1} booking={booking} />
+          ))}
+        </ol>
+      )}
+    </>
+  )
+}

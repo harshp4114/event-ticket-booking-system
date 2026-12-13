@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AuthProvider, useAuth } from './auth'
 import Layout from './components/Layout'
 import { LoginPage, RegisterPage } from './pages/AuthPages'
+import EventsPage from './pages/EventsPage'
 
 // every app page needs a login; remember where they were headed
 function RequireLogin({ children }) {
@@ -24,7 +25,7 @@ export default function App() {
           <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
           <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
           <Route element={<RequireLogin><Layout /></RequireLogin>}>
-            <Route index element={null} />
+            <Route index element={<EventsPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
