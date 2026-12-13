@@ -1,0 +1,460 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T15:08:46+00:00",
+  "title": "Design System: Event Ticket Booking",
+  "extensions": {
+    "colorMeta": {
+      "ultramarine": {
+        "role": "primary",
+        "displayName": "Poster Ultramarine",
+        "canonical": "#1d1a6b",
+        "oklch": "oklch(28.7% 0.135 275.4)",
+        "tonalRamp": [
+          "#060031",
+          "#191462",
+          "#323880",
+          "#515b9a",
+          "#747eb4",
+          "#99a2ce",
+          "#c0c7e8",
+          "#eaeeff"
+        ]
+      },
+      "ultramarine-deep": {
+        "role": "primary",
+        "displayName": "Night Ultramarine",
+        "canonical": "#15134f",
+        "oklch": "oklch(23.8% 0.106 276.2)",
+        "tonalRamp": [
+          "#070031",
+          "#1a1b55",
+          "#363c70",
+          "#565d8b",
+          "#7880a6",
+          "#9da3c1",
+          "#c3c8dd",
+          "#ebeef9"
+        ]
+      },
+      "ultramarine-line": {
+        "role": "primary",
+        "displayName": "Rule Ultramarine",
+        "canonical": "#3a3690",
+        "oklch": "oklch(39.3% 0.144 279.5)",
+        "tonalRamp": [
+          "#080030",
+          "#1e155d",
+          "#37328a",
+          "#5456a7",
+          "#757bc1",
+          "#999fdb",
+          "#bfc5f5",
+          "#ebedff"
+        ]
+      },
+      "flame": {
+        "role": "secondary",
+        "displayName": "Billing Flame",
+        "canonical": "#ff5a36",
+        "oklch": "oklch(68.4% 0.207 33.9)",
+        "tonalRamp": [
+          "#1d0100",
+          "#490a00",
+          "#781b05",
+          "#a93217",
+          "#db4929",
+          "#fe7557",
+          "#ffb4a2",
+          "#ffe9e4"
+        ]
+      },
+      "sun": {
+        "role": "tertiary",
+        "displayName": "Stage Sun",
+        "canonical": "#ffd23f",
+        "oklch": "oklch(87.9% 0.162 90.9)",
+        "tonalRamp": [
+          "#0f0b02",
+          "#2d240a",
+          "#4f4013",
+          "#745f1d",
+          "#9b7f27",
+          "#c4a131",
+          "#eec43b",
+          "#ffeebd"
+        ]
+      },
+      "sun-deep": {
+        "role": "tertiary",
+        "displayName": "Pressed Sun",
+        "canonical": "#f5c211",
+        "oklch": "oklch(83.6% 0.169 89.1)",
+        "tonalRamp": [
+          "#100a00",
+          "#2f2301",
+          "#523f02",
+          "#785d04",
+          "#a07d08",
+          "#c99f0c",
+          "#f5c211",
+          "#feedc2"
+        ]
+      },
+      "alarm": {
+        "role": "tertiary",
+        "displayName": "Signal Red",
+        "canonical": "#c4291b",
+        "oklch": "oklch(53.5% 0.193 29.9)",
+        "tonalRamp": [
+          "#1f0000",
+          "#4c0200",
+          "#800400",
+          "#b21f12",
+          "#d74e3d",
+          "#f47d6b",
+          "#ffb3a6",
+          "#ffe9e5"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Chalk White",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "lilac": {
+        "role": "neutral",
+        "displayName": "Pale Lilac",
+        "canonical": "#c9c6ee",
+        "oklch": "oklch(84.2% 0.055 288.6)",
+        "tonalRamp": [
+          "#0b0b0f",
+          "#25242d",
+          "#41404f",
+          "#605f73",
+          "#817f99",
+          "#a3a1c2",
+          "#c7c4ec",
+          "#edecfe"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Bill Paper",
+        "canonical": "#f7f7fb",
+        "oklch": "oklch(97.7% 0.005 286.3)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424243",
+          "#616162",
+          "#828284",
+          "#a5a5a7",
+          "#c9c9cc",
+          "#eeeef2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Poster Ink",
+        "canonical": "#17153f",
+        "oklch": "oklch(22.7% 0.078 280.4)",
+        "tonalRamp": [
+          "#080427",
+          "#1f1f48",
+          "#3c3e63",
+          "#5b5e7f",
+          "#7d809c",
+          "#a1a3b9",
+          "#c6c8d7",
+          "#edeef6"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "canonical": "#55528a",
+        "oklch": "oklch(46.7% 0.089 284.8)",
+        "tonalRamp": [
+          "#0a0621",
+          "#221f44",
+          "#3e3b6b",
+          "#5c5a91",
+          "#7d7cae",
+          "#a0a0cb",
+          "#c5c5e9",
+          "#ecedfe"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Paper Rule",
+        "canonical": "#dcdaf0",
+        "oklch": "oklch(89.7% 0.030 290.0)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#252428",
+          "#424148",
+          "#61606a",
+          "#82818e",
+          "#a4a3b3",
+          "#c8c6db",
+          "#eeecfe"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-headliner": {
+        "displayName": "Display Headliner",
+        "purpose": "The soonest gig's name, flame, one per screen. 3.75rem / 5.5rem (640px) / 6rem (1024px)."
+      },
+      "display-page": {
+        "displayName": "Display Page",
+        "purpose": "Page titles in flame. 3.75rem / 4.5rem (640px)."
+      },
+      "display-second-billing": {
+        "displayName": "Second Billing",
+        "purpose": "Bill rows 1-2 after the headliner. 2.75rem / 3rem / 4rem."
+      },
+      "display-price": {
+        "displayName": "Display Price",
+        "purpose": "Headliner price in sun; empty-state headlines; paper sheet titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Booking card event names. 1.875rem / 2.25rem."
+      },
+      "display-bill": {
+        "displayName": "Bill",
+        "purpose": "Remaining bill rows and admin table names. 1.5rem / 1.75rem."
+      },
+      "body-lead": {
+        "displayName": "Body Lead",
+        "purpose": "Headliner date and venue line."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All reading text, tabular numerals."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Every pressable action, upper case."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, nav tabs, seat lines, chips, date column, table headers; upper case."
+      }
+    },
+    "fonts": [
+      {
+        "family": "Archivo",
+        "source": "self-hosted variable woff2 (latin, latin-ext)",
+        "axes": {
+          "wdth": "62 125",
+          "wght": "100 900"
+        },
+        "display": "swap"
+      }
+    ],
+    "shadows": [
+      {
+        "name": "paper-lift",
+        "value": "0 24px 60px -20px rgb(0 0 0 / 0.5)",
+        "purpose": "Every paper sheet on the ground; nowhere else."
+      }
+    ],
+    "focus": [
+      {
+        "name": "focus-ground",
+        "value": "outline: 3px solid #ffd23f; outline-offset: 2px",
+        "purpose": "Default focus ring on ultramarine."
+      },
+      {
+        "name": "focus-paper",
+        "value": "outline: 3px solid #1d1a6b; outline-offset: 2px",
+        "purpose": "Focus ring inside paper sheets."
+      }
+    ],
+    "motion": [
+      {
+        "name": "color-150",
+        "value": "color, background-color 150ms",
+        "purpose": "Button and tab hover colour shifts. Reduced motion collapses all durations to 0.01ms."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "container",
+        "value": "72rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Sun Button",
+      "kind": "button",
+      "refersTo": "button-sun",
+      "description": "Primary action on the ultramarine ground (Book, Search, Add event).",
+      "html": "<div class=\"ds-ground\"><button class=\"ds-btn ds-btn-sun\">Book</button> <button class=\"ds-btn ds-btn-sun\" disabled>Sold out</button></div>",
+      "css": ".ds-ground { background: var(--color-ultra, #1d1a6b); padding: 24px; display: flex; gap: 12px; } .ds-btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 24px; border-radius: 9999px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: background-color 150ms, color 150ms; border: none; } .ds-btn-sun { background: var(--color-sun, #ffd23f); color: var(--color-ultra, #1d1a6b); } .ds-btn-sun:hover { background: var(--color-sun-deep, #f5c211); } .ds-btn-sun:focus-visible { outline: 3px solid var(--color-sun, #ffd23f); outline-offset: 2px; } .ds-btn-sun:disabled { background: var(--color-ultra-line, #3a3690); color: var(--color-lilac, #c9c6ee); cursor: not-allowed; }"
+    },
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Primary action on a paper sheet (Log in, Save changes).",
+      "html": "<div class=\"ds-paper-bg\"><button class=\"ds-btn-ink\">Log in</button></div>",
+      "css": ".ds-paper-bg { background: var(--color-paper, #f7f7fb); padding: 24px; } .ds-btn-ink { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 24px; border-radius: 9999px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: background-color 150ms, color 150ms; border: none; background: var(--color-ultra, #1d1a6b); color: #fff; } .ds-btn-ink:hover { background: var(--color-ultra-deep, #15134f); } .ds-btn-ink:focus-visible { outline: 3px solid var(--color-ultra, #1d1a6b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action on the ground (Cancel booking, Clear, filter toggle).",
+      "html": "<div class=\"ds-ground-g\"><button class=\"ds-btn-ghost\">Cancel</button></div>",
+      "css": ".ds-ground-g { background: var(--color-ultra, #1d1a6b); padding: 24px; color: #fff; } .ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 24px; border-radius: 9999px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: background-color 150ms, color 150ms; background: transparent; color: inherit; border: 2px solid currentColor; } .ds-btn-ghost:hover { background: rgb(255 255 255 / 0.1); } .ds-btn-ghost:focus-visible { outline: 3px solid var(--color-sun, #ffd23f); outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action in admin rows on paper.",
+      "html": "<div class=\"ds-paper-d\"><button class=\"ds-btn-danger\">Delete</button></div>",
+      "css": ".ds-paper-d { background: var(--color-paper, #f7f7fb); padding: 24px; } .ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 24px; border-radius: 9999px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.875rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; transition: background-color 150ms, color 150ms; height: 40px; padding: 0 16px; background: transparent; color: var(--color-alarm, #c4291b); border: 2px solid var(--color-alarm, #c4291b); } .ds-btn-danger:hover { background: var(--color-alarm, #c4291b); color: #fff; } .ds-btn-danger:focus-visible { outline: 3px solid var(--color-ultra, #1d1a6b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Paper Field",
+      "kind": "input",
+      "refersTo": "input-paper",
+      "description": "Labelled text field on a paper sheet.",
+      "html": "<div class=\"ds-paper-f\"><label class=\"ds-field-label\" for=\"ds-email\">Email</label><input id=\"ds-email\" class=\"ds-input-paper\" type=\"email\" placeholder=\"you@example.com\"></div>",
+      "css": ".ds-paper-f { background: var(--color-paper, #f7f7fb); padding: 24px; } .ds-field-label { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 6px; color: var(--color-muted, #55528a); } .ds-input-paper { height: 44px; width: 100%; padding: 0 12px; border: 2px solid rgb(23 21 63 / 0.8); border-radius: 4px; background: #fff; color: var(--color-ink, #17153f); font-size: 1rem; } .ds-input-paper:focus { border-color: var(--color-ultra, #1d1a6b); } .ds-input-paper:focus-visible { outline: 3px solid var(--color-ultra, #1d1a6b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input-ultramarine",
+      "description": "Filter-bar input sunk into the ultramarine ground.",
+      "html": "<div class=\"ds-ground-s\"><label class=\"ds-s-label\" for=\"ds-q\">Search events</label><input id=\"ds-q\" class=\"ds-input-ultra\" placeholder=\"Artist or event\"></div>",
+      "css": ".ds-ground-s { background: var(--color-ultra, #1d1a6b); padding: 24px; } .ds-s-label { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 4px; color: var(--color-lilac, #c9c6ee); } .ds-input-ultra { height: 44px; width: 100%; padding: 0 12px; border: 2px solid var(--color-ultra-line, #3a3690); border-radius: 4px; background: var(--color-ultra-deep, #15134f); color: #fff; font-size: 1rem; } .ds-input-ultra::placeholder { color: rgb(201 198 238 / 0.7); } .ds-input-ultra:hover { border-color: rgb(201 198 238 / 0.6); } .ds-input-ultra:focus { border-color: var(--color-sun, #ffd23f); } .ds-input-ultra:focus-visible { outline: 3px solid var(--color-sun, #ffd23f); outline-offset: 2px; }"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Header with sun wordmark and label tabs; active tab underlined in sun.",
+      "html": "<header class=\"ds-nav\"><a class=\"ds-wordmark\" href=\"#\">Event Ticket Booking</a><nav class=\"ds-tabs\"><a href=\"#\" class=\"ds-tab ds-tab-active\">Events</a><a href=\"#\" class=\"ds-tab\">My bookings</a><a href=\"#\" class=\"ds-tab\">Admin</a></nav></header>",
+      "css": ".ds-nav { background: var(--color-ultra, #1d1a6b); border-bottom: 1px solid var(--color-ultra-line, #3a3690); padding: 16px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; } .ds-wordmark { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.005em; font-size: 1.5rem; color: var(--color-sun, #ffd23f); text-decoration: none; } .ds-tabs { display: flex; gap: 24px; } .ds-tab { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-lilac, #c9c6ee); text-decoration: none; padding-bottom: 4px; border-bottom: 3px solid transparent; transition: color 150ms; } .ds-tab:hover { color: #fff; } .ds-tab-active { color: #fff; border-bottom-color: var(--color-sun, #ffd23f); } .ds-tab:focus-visible, .ds-wordmark:focus-visible { outline: 3px solid var(--color-sun, #ffd23f); outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Chips",
+      "kind": "chip",
+      "refersTo": "status-confirmed",
+      "description": "Booking status beside the event name.",
+      "html": "<div class=\"ds-ground-c\"><span class=\"ds-chip ds-chip-ok\">Confirmed</span><span class=\"ds-chip ds-chip-off\">Cancelled</span><span class=\"ds-chip ds-chip-ev\">Event cancelled</span></div>",
+      "css": ".ds-ground-c { background: var(--color-ultra, #1d1a6b); padding: 24px; display: flex; gap: 12px; flex-wrap: wrap; } .ds-chip { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; border-radius: 9999px; padding: 4px 12px; } .ds-chip-ok { background: var(--color-sun, #ffd23f); color: var(--color-ultra, #1d1a6b); } .ds-chip-off { border: 2px solid rgb(201 198 238 / 0.6); color: var(--color-lilac, #c9c6ee); } .ds-chip-ev { background: var(--color-flame, #ff5a36); color: var(--color-ultra, #1d1a6b); }"
+    },
+    {
+      "name": "Paper Sheet",
+      "kind": "card",
+      "refersTo": "paper-panel",
+      "description": "The one lifted surface: forms and admin tables on the ground.",
+      "html": "<div class=\"ds-ground-p\"><section class=\"ds-sheet\"><h2 class=\"ds-sheet-title\">Log in</h2><p class=\"ds-sheet-body\">Forms and dense tables live on paper.</p></section></div>",
+      "css": ".ds-ground-p { background: var(--color-ultra, #1d1a6b); padding: 32px; } .ds-sheet { background: var(--color-paper, #f7f7fb); color: var(--color-ink, #17153f); border-radius: 4px; padding: 40px; box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.5); } .ds-sheet-title { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.005em; font-size: 3rem; color: var(--color-ultra, #1d1a6b); margin: 0; } .ds-sheet-body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; margin: 16px 0 0; color: var(--color-muted, #55528a); font-size: 0.875rem; }"
+    },
+    {
+      "name": "Billing Stack",
+      "kind": "custom",
+      "refersTo": "display-headliner",
+      "description": "Signature: headliner, then bill rows stepping down by tier.",
+      "html": "<div class=\"ds-bill\"><article class=\"ds-head\"><h2 class=\"ds-head-name\">Prateek Kuhad</h2><p class=\"ds-head-meta\">Fri, 9 Jan · 8:00 pm<span> · NCPA, Mumbai</span></p><p class=\"ds-head-price\">₹1,499</p><p class=\"ds-seat ds-seat-hot\">42 of 400 left · Filling fast</p></article><ol class=\"ds-rows\"><li class=\"ds-row\"><p class=\"ds-day\"><span>12</span>Jan</p><div><h3 class=\"ds-row-name ds-second\">Zakir Khan</h3><p class=\"ds-row-meta\">Sophia Hall · 7:30 pm · <b>₹999</b></p></div></li><li class=\"ds-row ds-low\"><p class=\"ds-day ds-day-low\"><span>18</span>Jan</p><div><h3 class=\"ds-row-name\">Ritviz</h3><p class=\"ds-row-meta\">Blue Frog · 9:00 pm · <b>₹799</b></p></div></li></ol></div>",
+      "css": ".ds-bill { background: var(--color-ultra, #1d1a6b); color: #fff; padding: 0 32px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; } .ds-head { border-bottom: 1px solid var(--color-ultra-line, #3a3690); padding: 40px 0; } .ds-head-name { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.005em; font-size: 6rem; color: var(--color-flame, #ff5a36); margin: 0; } .ds-head-meta { font-size: 1.25rem; font-weight: 700; margin: 16px 0 0; } .ds-head-meta span { color: var(--color-lilac, #c9c6ee); } .ds-head-price { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.005em; font-size: 3rem; color: var(--color-sun, #ffd23f); margin: 20px 0 4px; } .ds-seat { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-lilac, #c9c6ee); margin: 0; } .ds-seat-hot { color: var(--color-sun, #ffd23f); } .ds-rows { list-style: none; margin: 0; padding: 0; } .ds-row { display: grid; grid-template-columns: 6rem 1fr; gap: 24px; align-items: center; border-bottom: 1px solid var(--color-ultra-line, #3a3690); padding: 40px 0; } .ds-low { padding: 20px 0; } .ds-day { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-lilac, #c9c6ee); margin: 0; } .ds-day span { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.005em; display: block; font-size: 2.25rem; color: #fff; } .ds-day-low span { font-size: 1.5rem; } .ds-row-name { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.005em; font-size: 1.75rem; margin: 0; } .ds-second { font-size: 4rem; } .ds-row-meta { color: var(--color-lilac, #c9c6ee); margin: 4px 0 0; } .ds-row-meta b { color: #fff; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Festival Lineup Bill",
+    "overview": "**Creative North Star: \"The Festival Lineup Bill\"**\n\nThe whole app is a gig poster pasted on a deep ultramarine wall. Upcoming events are billed, not tiled: the soonest gig headlines in huge flame-orange condensed capitals, the next two take second billing, and the rest step down into tight rows, each tier sized off the one above. Everything a fan reads is set in a plain system sans with tabular numerals, so dates, prices and seats-left line up like a ticket stub; only names, titles, dates and prices get the poster face.\n\nThe ground is a single saturated colour, not a stack of greys. Rows are separated by thin ultramarine rules rather than boxes; the only lifted things are pale lilac-white paper sheets, used where the work is forms and dense admin tables, and they flip the type to dark ink. Sun yellow is the one colour that says \"do this\" or \"this is live\". The density is Operate-mode: generous display type at the top, then compact, scannable rows.\n\nThe world refuses the category's grid of same-size photo cards. There is no imagery; type size carries the hierarchy.",
+    "keyCharacteristics": [
+      "One saturated ultramarine ground for the whole shell; paper sheets for forms and admin tables only.",
+      "Archivo at 62% width and weight 900, upper case, for names, titles, day numbers and prices.",
+      "Billing tiers that step down by at least 1.3x per tier.",
+      "Pills for things you press, near-square 4px corners for things you type into or read on.",
+      "Tabular numerals everywhere."
+    ],
+    "rules": [
+      {
+        "name": "The Sun Means Go Rule",
+        "body": "Sun yellow marks what a fan can press or what is live right now, plus the wordmark and the headliner's price. It never fills a panel, a heading, or decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Grounds Rule",
+        "body": "Ultramarine is the shell; paper is a sheet laid on it for forms and dense tables. On paper, text turns to ink, the accent turns to ultramarine and the focus ring follows. No third surface colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Flame Bills Names Rule",
+        "body": "Flame is for display type on the ground and for alerts on the ground. It is never body text, and never a fill on paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The Billing Step Rule",
+        "body": "Event names step down by tier, each at least 1.3x the next: headliner 6rem, second billing 4rem, the rest 1.75rem at desktop. Billing order is date order; size is never assigned by anything else.",
+        "section": "typography"
+      },
+      {
+        "name": "The Poster Face Is For The Bill Rule",
+        "body": "Archivo display is only for names, titles, day numbers and prices, always upper case at 62% width and weight 900 with balanced wrapping. Sentences, labels and controls stay in the system sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Ticket Stub Rule",
+        "body": "Numerals are tabular everywhere (set on `body`) so dates, prices and seat counts align down a list.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Lift Rule",
+        "body": "Only paper sheets cast a shadow, and always the same one. Nothing on the ultramarine ground is lifted; rows, headliner and bookings are separated by rules.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** size event names strictly by billing tier: 6rem headliner, 4rem second billing, 1.75rem for the rest at desktop.",
+      "**Do** keep sun yellow for presses and live state; use the ink button as the primary on paper.",
+      "**Do** put forms and dense tables on a paper sheet with the Paper Lift shadow and 4px corners; leave everything else on the ultramarine ground.",
+      "**Do** separate rows on the ground with 1px ultramarine-line rules, not boxes.",
+      "**Do** set every number with tabular figures and state seats left as \"N of M left\".",
+      "**Do** let a disabled Book button carry its reason (\"Sold out\", \"Started\") instead of adding a separate message."
+    ],
+    "donts": [
+      "**Don't** lay events out as a grid of same-size photo cards; the bill is a stack sized by date.",
+      "**Don't** use Archivo display for sentences, labels or controls.",
+      "**Don't** fill panels, headings or backgrounds with sun yellow.",
+      "**Don't** add shadows to anything on the ultramarine ground.",
+      "**Don't** introduce a third corner radius; pills to press, 4px to type into or read on.",
+      "**Don't** use flame as body text or as a fill on paper."
+    ]
+  }
+}
