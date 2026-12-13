@@ -31,7 +31,7 @@ export default function BookPanel({ event, onBook, busy = false, className = '' 
           id={id}
           value={chosen}
           onChange={(e) => setCount(Number(e.target.value))}
-          className="h-11 rounded-full border-2 border-lilac/60 bg-ultra-deep pr-8 pl-4 font-bold text-white hover:border-lilac"
+          className="ticket-select"
         >
           {Array.from({ length: most }, (_, i) => i + 1).map((n) => (
             <option key={n} value={n}>

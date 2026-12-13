@@ -94,6 +94,66 @@
   }
 }
 
+/* ticket count picker: own chevron inside the pill */
+.ticket-select {
+  appearance: none;
+  height: 2.75rem;
+  min-width: 5.5rem;
+  padding: 0 2.75rem 0 1.25rem;
+  border: 2px solid rgb(201 198 238 / 0.6);
+  border-radius: 9999px;
+  background: var(--color-ultra-deep)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c9c6ee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 1.1rem center / 0.75rem;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ticket-select:hover {
+  border-color: var(--color-lilac);
+}
+
+/* where the browser lets us style the list, open it below the field instead of over it */
+@supports (appearance: base-select) {
+  .ticket-select,
+  .ticket-select::picker(select) {
+    appearance: base-select;
+  }
+  .ticket-select {
+    display: inline-flex;
+    align-items: center;
+  }
+  .ticket-select::picker-icon {
+    display: none;
+  }
+  .ticket-select::picker(select) {
+    margin-top: 0.375rem;
+    padding: 0.25rem;
+    border: 2px solid rgb(201 198 238 / 0.6);
+    border-radius: 0.75rem;
+    background: var(--color-ultra-deep);
+    box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  }
+  .ticket-select option {
+    padding: 0.4rem 0.9rem;
+    border-radius: 0.5rem;
+    color: white;
+    font-weight: 700;
+  }
+  .ticket-select option::checkmark {
+    display: none;
+  }
+  .ticket-select option:hover,
+  .ticket-select option:focus-visible {
+    background: var(--color-ultra-line);
+    outline: none;
+  }
+  .ticket-select option:checked {
+    background: var(--color-sun);
+    color: var(--color-ultra);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

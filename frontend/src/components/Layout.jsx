@@ -1,5 +1,7 @@
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth'
+import { titleCase } from '../format'
+import { Button } from './ui'
 
 const tabClass = ({ isActive }) =>
   `billing-label whitespace-nowrap border-b-3 pb-1 transition-colors ${
@@ -30,10 +32,13 @@ export default function Layout() {
             )}
           </nav>
           <div className="ml-auto flex items-center gap-4 text-sm">
-            <span className="hidden max-w-56 truncate text-lilac md:inline">{user.email}</span>
-            <button onClick={logout} className="billing-label text-white underline decoration-sun decoration-2 hover:text-sun">
+            {/* sessions saved before names were sent fall back to the email */}
+            <span className="hidden max-w-64 truncate text-lilac md:inline">
+              Welcome, <span className="font-bold text-white">{user.name ? titleCase(user.name) : user.email}</span>
+            </span>
+            <Button look="ghost" onClick={logout} className="h-9 px-4 text-xs text-white">
               Log out
-            </button>
+            </Button>
           </div>
         </div>
       </header>

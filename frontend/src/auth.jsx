@@ -38,9 +38,9 @@ export function AuthProvider({ children }) {
   const api = useMemo(() => new Api(session?.token, logout), [session, logout])
 
   const login = useCallback(async (email, password) => {
-    const { token } = await new Api().post('/auth/login', { email, password })
-    // email kept for the header; the token only carries id and role
-    const next = { token, email: email.trim().toLowerCase() }
+    const { token, name } = await new Api().post('/auth/login', { email, password })
+    // name and email kept for the header; the token only carries id and role
+    const next = { token, name, email: email.trim().toLowerCase() }
     localStorage.setItem(storageKey, JSON.stringify(next))
     setSession(next)
   }, [])
@@ -56,7 +56,7 @@ export function AuthProvider({ children }) {
   const value = useMemo(
     () => ({
       api,
-      user: session && { email: session.email, role: Session.claims(session.token).role },
+      user: session && { name: session.name, email: session.email, role: Session.claims(session.token).role },
       isAdmin: session ? Session.claims(session.token).role === 'admin' : false,
       login,
       register,

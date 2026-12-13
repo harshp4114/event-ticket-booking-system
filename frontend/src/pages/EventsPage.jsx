@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../auth'
 import BookPanel from '../components/BookPanel'
@@ -107,7 +107,7 @@ function BillRow({ event, index, booking }) {
   )
 }
 
-function FilterBar({ filters, onChange, onSubmit, onClear, active }) {
+function FilterBar({ filters, onChange, onClear, active }) {
   const [more, setMore] = useState(false)
   const extraCount = ['venue', 'from', 'to'].filter((key) => filters[key]).length
   const field = (key, label, props = {}) => (
@@ -122,14 +122,8 @@ function FilterBar({ filters, onChange, onSubmit, onClear, active }) {
     </label>
   )
   return (
-    <form
-      role="search"
-      onSubmit={(e) => {
-        e.preventDefault()
-        onSubmit()
-      }}
-      className="grid gap-3 py-6 lg:grid-cols-[2fr_1.5fr_1fr_1fr_auto] lg:items-end"
-    >
+    // searches as filters change, so enter has nothing to submit
+    <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 py-6 lg:grid-cols-[2fr_1.5fr_1fr_1fr_auto] lg:items-end">
       {field('name', 'Search events', { placeholder: 'Artist or event' })}
       {/* phones keep these folded so gigs stay on the first screen */}
       <div id="more-filters" className={`${more ? 'grid' : 'hidden'} gap-3 sm:grid-cols-3 lg:contents`}>
@@ -137,10 +131,7 @@ function FilterBar({ filters, onChange, onSubmit, onClear, active }) {
         {field('from', 'From', { type: 'date' })}
         {field('to', 'To', { type: 'date' })}
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" className="flex-1 lg:flex-none">
-          Search
-        </Button>
+      <div className="flex flex-wrap gap-2 empty:hidden">
         <Button type="button" look="ghost" aria-expanded={more} aria-controls="more-filters" onClick={() => setMore(!more)} className="lg:hidden">
           {more ? 'Fewer filters' : `Venue & dates${extraCount ? ` (${extraCount})` : ''}`}
         </Button>
@@ -174,19 +165,35 @@ function useBooking(api, refresh) {
   return { book, busyId, outcomes }
 }
 
+// value once it has stopped changing for a moment, so typing doesn't fire a search per key
+function useSettled(value, ms = 300) {
+  const [settled, setSettled] = useState(value)
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), ms)
+    return () => clearTimeout(timer)
+  }, [value, ms])
+  return settled
+}
+
 export default function EventsPage() {
   const { api } = useAuth()
   const [filters, setFilters] = useState(emptyFilters)
-  const [query, setQuery] = useState(() => new EventQuery(emptyFilters))
+  const settled = useSettled(filters)
+  const query = useMemo(() => new EventQuery(settled), [settled])
   const [events, setEvents] = useState(null)
   const [error, setError] = useState('')
+  const latest = useRef(0)
 
   const load = useCallback(async () => {
+    // only the newest request may update the list; a slow older one is dropped
+    const request = ++latest.current
     try {
-      setEvents(await query.run(api))
+      const found = await query.run(api)
+      if (request !== latest.current) return
+      setEvents(found)
       setError('')
     } catch (err) {
-      setError(err.message)
+      if (request === latest.current) setError(err.message)
     }
   }, [api, query])
 
@@ -202,12 +209,8 @@ export default function EventsPage() {
       <FilterBar
         filters={filters}
         onChange={setFilters}
-        onSubmit={() => setQuery(new EventQuery(filters))}
-        onClear={() => {
-          setFilters(emptyFilters)
-          setQuery(new EventQuery(emptyFilters))
-        }}
-        active={query.active}
+        onClear={() => setFilters(emptyFilters)}
+        active={Object.values(filters).some((value) => value.trim() !== '')}
       />
       <h1 className="sr-only">{query.active ? 'Search results' : 'Upcoming gigs'}</h1>
       <Notice tone="onUltra">{error}</Notice>
