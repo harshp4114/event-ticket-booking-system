@@ -65,6 +65,17 @@ describe("POST /api/events/:id/book", () => {
     expect(res.status).toBe(401);
   });
 
+  test("refuses to let an admin book tickets", async () => {
+    const event = await saveEvent();
+    const admin = await prisma.user.create({ data: { name: "Admin", email: "admin@example.com", password: "x", role: "admin" } });
+    const adminAuth = `Bearer ${jwt.sign({ sub: String(admin.id), role: "admin" }, process.env.JWT_SECRET)}`;
+
+    const res = await request(app).post(`/api/events/${event.id}/book`).set("Authorization", adminAuth).send({ ticketCount: 2 });
+
+    expect(res.status).toBe(403);
+    expect(await prisma.booking.count()).toBe(0);
+  });
+
   test("rejects booking more tickets than the event has seats", async () => {
     const event = await saveEvent();
     const token = await userToken();

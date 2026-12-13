@@ -64,7 +64,7 @@ function Headliner({ event, booking }) {
             <SeatLine event={event} />
           </div>
         </div>
-        <BookPanel event={event} onBook={(count) => booking.book(event, count)} busy={booking.busyId === event.id} />
+        {booking.allowed && <BookPanel event={event} onBook={(count) => booking.book(event, count)} busy={booking.busyId === event.id} />}
       </div>
       <div className="mt-3 max-w-md">
         <Outcome outcome={booking.outcomes[event.id]} />
@@ -94,7 +94,9 @@ function BillRow({ event, booking }) {
           <Outcome outcome={booking.outcomes[event.id]} />
         </div>
       </div>
-      <BookPanel event={event} onBook={(count) => booking.book(event, count)} busy={booking.busyId === event.id} className="col-span-2 md:col-span-1" />
+      {booking.allowed && (
+        <BookPanel event={event} onBook={(count) => booking.book(event, count)} busy={booking.busyId === event.id} className="col-span-2 md:col-span-1" />
+      )}
     </li>
   )
 }
@@ -168,7 +170,7 @@ function useSettled(value, ms = 300) {
 }
 
 export default function EventsPage() {
-  const { api } = useAuth()
+  const { api, isAdmin } = useAuth()
   const [filters, setFilters] = useState(emptyFilters)
   const settled = useSettled(filters)
   const query = useMemo(() => new EventQuery(settled), [settled])
@@ -193,7 +195,8 @@ export default function EventsPage() {
     load()
   }, [load])
 
-  const booking = useBooking(api, load)
+  // admins see the bill but don't book; the backend refuses them too
+  const booking = { ...useBooking(api, load), allowed: !isAdmin }
   const [headliner, ...rest] = events ?? []
 
   return (

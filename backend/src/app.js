@@ -137,6 +137,9 @@ app.put("/api/events/:id/add-seats", requireAdmin, async (req, res) => {
 });
 
 app.post("/api/events/:id/book", requireLogin, async (req, res) => {
+  // admins run events; only fans book them
+  if (req.user.role === "admin") return res.status(403).json({ error: "Admins can't book tickets" });
+
   const eventId = Number(req.params.id);
   if (!Number.isInteger(eventId)) return res.status(404).json({ error: "Event not found" });
 
