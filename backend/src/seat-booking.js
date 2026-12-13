@@ -7,12 +7,13 @@ class SeatBooking {
     this.ticketCount = ticketCount;
   }
 
-  // gives { booking }, or { error: "not-found" }, or { error: "sold-out", left }
+  // gives { booking }, or { error: "not-found" | "past" }, or { error: "sold-out", left }
   async book() {
     return this.prisma.$transaction(async (tx) => {
       // lock event row so two people can't both take the last seats
-      const [event] = await tx.$queryRaw`SELECT "totalSeats" FROM "Event" WHERE id = ${this.eventId} AND "deletedAt" IS NULL FOR UPDATE`;
+      const [event] = await tx.$queryRaw`SELECT "totalSeats", "date" FROM "Event" WHERE id = ${this.eventId} AND "deletedAt" IS NULL FOR UPDATE`;
       if (!event) return { error: "not-found" };
+      if (event.date <= new Date()) return { error: "past" };
 
       const booked = await tx.booking.aggregate({ where: { eventId: this.eventId }, _sum: { ticketCount: true } });
       const left = event.totalSeats - (booked._sum.ticketCount ?? 0);

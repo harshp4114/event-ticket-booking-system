@@ -64,7 +64,8 @@ app.post("/api/auth/login", loginLimit, async (req, res) => {
 
 app.get("/api/events", requireLogin, async (_req, res) => {
   // soonest first; without an order postgres may return rows in any order
-  const events = await prisma.event.findMany({ where: notDeleted, orderBy: { date: "asc" } });
+  // upcoming only; past events are over and can't be booked
+  const events = await prisma.event.findMany({ where: { ...notDeleted, date: { gt: new Date() } }, orderBy: { date: "asc" } });
   res.status(200).json(events);
 });
 
@@ -159,6 +160,7 @@ app.post("/api/events/:id/book", requireLogin, async (req, res) => {
 
   const result = await new SeatBooking(prisma, { userId: Number(req.user.sub), eventId, ticketCount }).book();
   if (result.error === "not-found") return res.status(404).json({ error: "Event not found" });
+  if (result.error === "past") return res.status(409).json({ error: "Event has already happened" });
   if (result.error === "sold-out") return res.status(409).json({ error: `Only ${result.left} seats left` });
   res.status(201).json(result.booking);
 });
