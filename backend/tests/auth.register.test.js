@@ -56,4 +56,17 @@ describe("POST /api/auth/register", () => {
     const user = await prisma.user.findUnique({ where: { email: "asha@example.com" } });
     expect(user).not.toBeNull();
   });
+
+  test("rejects an email that is already registered, whatever its case", async () => {
+    await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Asha Rao", email: "asha@example.com", password: "s3cret-pass" });
+
+    const res = await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Another Asha", email: "ASHA@example.com", password: "other-pass" });
+
+    expect(res.status).toBe(409);
+    expect(await prisma.user.count()).toBe(1);
+  });
 });
