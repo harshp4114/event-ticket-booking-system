@@ -4,6 +4,8 @@ import Layout from './components/Layout'
 import { LoginPage, RegisterPage } from './pages/AuthPages'
 import EventsPage from './pages/EventsPage'
 import MyBookingsPage from './pages/MyBookingsPage'
+import AdminEventsPage from './pages/AdminEventsPage'
+import EventFormPage from './pages/EventFormPage'
 
 // every app page needs a login; remember where they were headed
 function RequireLogin({ children }) {
@@ -11,6 +13,12 @@ function RequireLogin({ children }) {
   const location = useLocation()
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />
   return children
+}
+
+// admin pages; the backend checks the role too, this just hides them
+function RequireAdmin({ children }) {
+  const { isAdmin } = useAuth()
+  return isAdmin ? children : <Navigate to="/" replace />
 }
 
 function GuestOnly({ children }) {
@@ -28,6 +36,9 @@ export default function App() {
           <Route element={<RequireLogin><Layout /></RequireLogin>}>
             <Route index element={<EventsPage />} />
             <Route path="bookings" element={<MyBookingsPage />} />
+            <Route path="admin" element={<RequireAdmin><AdminEventsPage /></RequireAdmin>} />
+            <Route path="admin/events/new" element={<RequireAdmin><EventFormPage /></RequireAdmin>} />
+            <Route path="admin/events/:id/edit" element={<RequireAdmin><EventFormPage /></RequireAdmin>} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
