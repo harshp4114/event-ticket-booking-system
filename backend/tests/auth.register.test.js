@@ -19,4 +19,14 @@ describe("POST /api/auth/register", () => {
     const user = await prisma.user.findUnique({ where: { email: "asha@example.com" } });
     expect(user).toMatchObject({ name: "Asha Rao", email: "asha@example.com" });
   });
+
+  test("stores a hashed password, not the plain one", async () => {
+    await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Asha Rao", email: "asha@example.com", password: "s3cret-pass" });
+
+    const user = await prisma.user.findUnique({ where: { email: "asha@example.com" } });
+    expect(user.password).toBeTruthy();
+    expect(user.password).not.toContain("s3cret-pass");
+  });
 });
