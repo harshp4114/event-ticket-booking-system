@@ -55,4 +55,8 @@ app.post("/api/auth/login", loginLimit, async (req, res) => {
   res.status(200).json({ token });
 });
 
+app.get("/api/events", (_req, res) => {
+  res.status(200).json([]);
+});
+
 module.exports = { app };
