@@ -16,10 +16,15 @@ class EventSearch {
     if (from || to) {
       where.date = {};
       if (from) where.date.gte = new Date(from);
-      // plain date means midnight, so events later that day are left out
-      if (to) where.date.lte = new Date(to);
+      if (to) this.addEnd(where.date, to);
     }
     return where;
+  }
+
+  addEnd(range, to) {
+    // plain date (2027-02-10) counts whole day, up to next midnight utc
+    if (/^\d{4}-\d{2}-\d{2}$/.test(to)) range.lt = new Date(Date.parse(to) + 24 * 60 * 60 * 1000);
+    else range.lte = new Date(to);
   }
 }
 
