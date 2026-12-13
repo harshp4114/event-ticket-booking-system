@@ -6,7 +6,8 @@
     "test": "jest",
     "dev": "node --watch --env-file=.env src/server.js",
     "postinstall": "prisma generate",
-    "db:migrate": "prisma migrate dev"
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "node --env-file=.env prisma/seed.js"
   },
   "keywords": [],
   "author": "",
