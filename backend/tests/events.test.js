@@ -138,6 +138,11 @@ describe("GET /api/events/search", () => {
     expect(await namesFor({ from: "2027-02-01", to: "2027-02-28" })).toEqual(["Jazz Evening"]);
   });
 
+  test("includes events later on the to date", async () => {
+    // Jazz Evening is 2027-02-10 at 19:00
+    expect(await namesFor({ from: "2027-02-01", to: "2027-02-10" })).toEqual(["Jazz Evening"]);
+  });
+
   test("combines filters", async () => {
     expect(await namesFor({ name: "indie", venue: "mumbai" })).toEqual(["Indie Night"]);
   });
