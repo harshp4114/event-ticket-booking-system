@@ -11,11 +11,19 @@ function tokenClaims(req) {
   }
 }
 
+function requireLogin(req, res, next) {
+  const claims = tokenClaims(req);
+  if (!claims) return res.status(401).json({ error: "Login required" });
+  req.user = claims;
+  next();
+}
+
 function requireAdmin(req, res, next) {
   const claims = tokenClaims(req);
   if (!claims) return res.status(401).json({ error: "Login required" });
   if (claims.role !== "admin") return res.status(403).json({ error: "Admins only" });
+  req.user = claims;
   next();
 }
 
-module.exports = { requireAdmin };
+module.exports = { requireAdmin, requireLogin };

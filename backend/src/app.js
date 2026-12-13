@@ -2,7 +2,7 @@ const bcrypt = require("bcrypt");
 const express = require("express");
 const { rateLimit } = require("express-rate-limit");
 const jwt = require("jsonwebtoken");
-const { requireAdmin } = require("./auth");
+const { requireAdmin, requireLogin } = require("./auth");
 const { prisma } = require("./db");
 const { Email } = require("./email");
 const { EventInput } = require("./event-input");
@@ -58,13 +58,13 @@ app.post("/api/auth/login", loginLimit, async (req, res) => {
   res.status(200).json({ token });
 });
 
-app.get("/api/events", async (_req, res) => {
+app.get("/api/events", requireLogin, async (_req, res) => {
   // soonest first; without an order postgres may return rows in any order
   const events = await prisma.event.findMany({ orderBy: { date: "asc" } });
   res.status(200).json(events);
 });
 
-app.get("/api/events/search", async (req, res) => {
+app.get("/api/events/search", requireLogin, async (req, res) => {
   const search = new EventSearch(req.query);
 
   const badDates = search.badDates();
@@ -75,7 +75,7 @@ app.get("/api/events/search", async (req, res) => {
 });
 
 // after /search, else "search" is read as an id
-app.get("/api/events/:id", async (req, res) => {
+app.get("/api/events/:id", requireLogin, async (req, res) => {
   const id = Number(req.params.id);
   const event = Number.isInteger(id) ? await prisma.event.findUnique({ where: { id } }) : null;
   if (!event) return res.status(404).json({ error: "Event not found" });
