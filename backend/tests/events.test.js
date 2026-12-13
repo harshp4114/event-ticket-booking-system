@@ -183,3 +183,39 @@ describe("PATCH /api/events/:id", () => {
     expect((await prisma.event.findUnique({ where: { id: event.id } })).price).toBe(499);
   });
 });
+
+describe("DELETE /api/events/:id", () => {
+  const saveEvent = () =>
+    prisma.event.create({
+      data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2027-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
+    });
+
+  test("deletes an event, as an admin", async () => {
+    const event = await saveEvent();
+    const token = await tokenFor("admin");
+
+    const res = await request(app).delete(`/api/events/${event.id}`).set("Authorization", `Bearer ${token}`);
+
+    expect(res.status).toBe(204);
+    expect(await prisma.event.findUnique({ where: { id: event.id } })).toBeNull();
+  });
+
+  test("rejects deleting without a token", async () => {
+    const event = await saveEvent();
+
+    const res = await request(app).delete(`/api/events/${event.id}`);
+
+    expect(res.status).toBe(401);
+    expect(await prisma.event.findUnique({ where: { id: event.id } })).not.toBeNull();
+  });
+
+  test("rejects deleting as a user who is not an admin", async () => {
+    const event = await saveEvent();
+    const token = await tokenFor("user");
+
+    const res = await request(app).delete(`/api/events/${event.id}`).set("Authorization", `Bearer ${token}`);
+
+    expect(res.status).toBe(403);
+    expect(await prisma.event.findUnique({ where: { id: event.id } })).not.toBeNull();
+  });
+});
