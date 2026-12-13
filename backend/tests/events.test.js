@@ -108,3 +108,37 @@ describe("POST /api/events", () => {
     expect(await prisma.event.count()).toBe(0);
   });
 });
+
+describe("GET /api/events/search", () => {
+  beforeEach(() =>
+    prisma.event.createMany({
+      data: [
+        { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2027-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
+        { name: "Jazz Evening", venue: "Blue Frog, Mumbai", date: new Date("2027-02-10T19:00:00.000Z"), price: 799, totalSeats: 150 },
+        { name: "Indie Fest", venue: "Hard Rock Cafe, Pune", date: new Date("2027-03-05T17:00:00.000Z"), price: 999, totalSeats: 500 },
+      ],
+    }),
+  );
+
+  const namesFor = async (query) => {
+    const res = await request(app).get("/api/events/search").query(query);
+    expect(res.status).toBe(200);
+    return res.body.map((event) => event.name);
+  };
+
+  test("filters by part of the name, ignoring case", async () => {
+    expect(await namesFor({ name: "indie" })).toEqual(["Indie Night", "Indie Fest"]);
+  });
+
+  test("filters by part of the venue, ignoring case", async () => {
+    expect(await namesFor({ venue: "blue frog" })).toEqual(["Indie Night", "Jazz Evening"]);
+  });
+
+  test("filters by a date range", async () => {
+    expect(await namesFor({ from: "2027-02-01", to: "2027-02-28" })).toEqual(["Jazz Evening"]);
+  });
+
+  test("combines filters", async () => {
+    expect(await namesFor({ name: "indie", venue: "mumbai" })).toEqual(["Indie Night"]);
+  });
+});
