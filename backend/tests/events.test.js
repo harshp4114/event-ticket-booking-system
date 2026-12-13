@@ -2,6 +2,15 @@ const request = require("supertest");
 const { app } = require("../src/app");
 const { prisma } = require("../src/db");
 
+// register and log in through the api; role set in db since register can't make admins
+async function tokenFor(role) {
+  const email = `${role}@example.com`;
+  await request(app).post("/api/auth/register").send({ name: role, email, password: "s3cret-pass" });
+  await prisma.user.update({ where: { email }, data: { role } });
+  const res = await request(app).post("/api/auth/login").send({ email, password: "s3cret-pass" });
+  return res.body.token;
+}
+
 describe("GET /api/events", () => {
   test("returns an empty list when there are no events", async () => {
     const res = await request(app).get("/api/events");
@@ -43,15 +52,6 @@ describe("POST /api/events", () => {
     price: 499,
     totalSeats: 200,
   };
-
-  // register and log in through the api; role set in db since register can't make admins
-  async function tokenFor(role) {
-    const email = `${role}@example.com`;
-    await request(app).post("/api/auth/register").send({ name: role, email, password: "s3cret-pass" });
-    await prisma.user.update({ where: { email }, data: { role } });
-    const res = await request(app).post("/api/auth/login").send({ email, password: "s3cret-pass" });
-    return res.body.token;
-  }
 
   test("adds an event", async () => {
     const token = await tokenFor("admin");
@@ -145,5 +145,41 @@ describe("GET /api/events/search", () => {
 
   test("combines filters", async () => {
     expect(await namesFor({ name: "indie", venue: "mumbai" })).toEqual(["Indie Night"]);
+  });
+});
+
+describe("PATCH /api/events/:id", () => {
+  const saveEvent = () =>
+    prisma.event.create({
+      data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2027-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
+    });
+
+  test("updates only the fields sent, as an admin", async () => {
+    const event = await saveEvent();
+    const token = await tokenFor("admin");
+
+    const res = await request(app).patch(`/api/events/${event.id}`).set("Authorization", `Bearer ${token}`).send({ price: 599 });
+
+    expect(res.status).toBe(200);
+    expect(await prisma.event.findUnique({ where: { id: event.id } })).toMatchObject({ name: "Indie Night", price: 599 });
+  });
+
+  test("rejects updating without a token", async () => {
+    const event = await saveEvent();
+
+    const res = await request(app).patch(`/api/events/${event.id}`).send({ price: 599 });
+
+    expect(res.status).toBe(401);
+    expect((await prisma.event.findUnique({ where: { id: event.id } })).price).toBe(499);
+  });
+
+  test("rejects updating as a user who is not an admin", async () => {
+    const event = await saveEvent();
+    const token = await tokenFor("user");
+
+    const res = await request(app).patch(`/api/events/${event.id}`).set("Authorization", `Bearer ${token}`).send({ price: 599 });
+
+    expect(res.status).toBe(403);
+    expect((await prisma.event.findUnique({ where: { id: event.id } })).price).toBe(499);
   });
 });
