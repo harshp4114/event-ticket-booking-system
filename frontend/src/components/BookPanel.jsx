@@ -38,7 +38,6 @@ const Plus = () => (
 
 export default function BookPanel({ event, onBook, busy = false, className = '' }) {
   const id = useId()
-  const hintId = useId()
   const [text, setText] = useState('1')
   const block = bookingBlock(event)
 
@@ -77,7 +76,6 @@ export default function BookPanel({ event, onBook, busy = false, className = '' 
               onChange={(e) => setText(e.target.value)}
               onBlur={() => setText(String(count.clamped()))}
               aria-invalid={!count.valid}
-              aria-describedby={count.valid ? undefined : hintId}
             />
             <button type="button" aria-label="One more" onClick={() => step(1)} disabled={count.clamped() >= most}>
               <Plus />
@@ -88,11 +86,6 @@ export default function BookPanel({ event, onBook, busy = false, className = '' 
           {busy ? 'Booking…' : 'Book'}
         </Button>
       </div>
-      {!count.valid && (
-        <p id={hintId} className="mt-1.5 text-sm font-semibold text-sun">
-          Enter 1 to {most}
-        </p>
-      )}
     </div>
   )
 }

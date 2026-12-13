@@ -55,7 +55,7 @@ describe('BookPanel', () => {
     await userEvent.clear(ticketInput())
     await userEvent.type(ticketInput(), typed)
     expect(bookButton()).toBeDisabled()
-    expect(screen.getByText(/1 to 3/)).toBeInTheDocument()
+    expect(ticketInput()).toHaveAttribute('aria-invalid', 'true')
 
     await userEvent.tab()
     expect(ticketInput()).toHaveValue(typed === '0' ? 1 : 3)

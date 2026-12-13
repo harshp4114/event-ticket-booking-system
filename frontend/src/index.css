@@ -110,7 +110,7 @@
 .ticket-counter:focus-within {
   border-color: var(--color-sun);
 }
-/* out-of-range count: flame edge, hint below says the range */
+/* out-of-range count: flame edge, and Book stays disabled */
 .ticket-counter:has(input[aria-invalid="true"]) {
   border-color: var(--color-flame);
 }
