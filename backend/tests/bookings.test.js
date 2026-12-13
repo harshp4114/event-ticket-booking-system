@@ -87,3 +87,39 @@ describe("GET /api/bookings/me", () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe("DELETE /api/bookings/:id", () => {
+  const bookAs = async (token, event) =>
+    (await request(app).post(`/api/events/${event.id}/book`).set("Authorization", `Bearer ${token}`).send({ quantity: 2 })).body;
+
+  test("cancels the logged-in user's own booking", async () => {
+    const event = await saveEvent();
+    const token = await userToken();
+    const booking = await bookAs(token, event);
+
+    const res = await request(app).delete(`/api/bookings/${booking.id}`).set("Authorization", `Bearer ${token}`);
+
+    expect(res.status).toBe(204);
+    expect(await prisma.booking.findUnique({ where: { id: booking.id } })).toBeNull();
+  });
+
+  test("answers 404 for someone else's booking, and keeps it", async () => {
+    const event = await saveEvent();
+    const token = await userToken();
+    const other = await prisma.user.create({ data: { name: "Ravi", email: "ravi@example.com", password: "x" } });
+    const theirs = await prisma.booking.create({ data: { userId: other.id, eventId: event.id, quantity: 5 } });
+
+    const res = await request(app).delete(`/api/bookings/${theirs.id}`).set("Authorization", `Bearer ${token}`);
+
+    // 404, not 403, so ids of other people's bookings can't be probed
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Booking not found" });
+    expect(await prisma.booking.findUnique({ where: { id: theirs.id } })).not.toBeNull();
+  });
+
+  test("rejects cancelling without a token", async () => {
+    const res = await request(app).delete("/api/bookings/1");
+
+    expect(res.status).toBe(401);
+  });
+});
