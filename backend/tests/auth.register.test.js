@@ -38,4 +38,22 @@ describe("POST /api/auth/register", () => {
     const user = await prisma.user.findUnique({ where: { email: "asha@example.com" } });
     expect(user.role).toBe("user");
   });
+
+  test("rejects a badly formatted email", async () => {
+    const res = await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Asha Rao", email: "not-an-email", password: "s3cret-pass" });
+
+    expect(res.status).toBe(400);
+    expect(await prisma.user.count()).toBe(0);
+  });
+
+  test("saves email in lowercase so case does not matter", async () => {
+    await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Asha Rao", email: "Asha@Example.COM", password: "s3cret-pass" });
+
+    const user = await prisma.user.findUnique({ where: { email: "asha@example.com" } });
+    expect(user).not.toBeNull();
+  });
 });
