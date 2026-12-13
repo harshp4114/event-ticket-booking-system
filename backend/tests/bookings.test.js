@@ -35,4 +35,31 @@ describe("POST /api/events/:id/book", () => {
 
     expect(res.status).toBe(401);
   });
+
+  test("rejects booking more tickets than the event has seats", async () => {
+    const event = await saveEvent();
+    const token = await userToken();
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ quantity: 201 });
+
+    expect(res.status).toBe(409);
+    expect(await prisma.booking.count()).toBe(0);
+  });
+
+  test("rejects booking more tickets than are left after earlier bookings", async () => {
+    const event = await saveEvent();
+    const token = await userToken();
+    const book = (quantity) =>
+      request(app).post(`/api/events/${event.id}/book`).set("Authorization", `Bearer ${token}`).send({ quantity });
+
+    expect((await book(150)).status).toBe(201);
+    const res = await book(51);
+
+    expect(res.status).toBe(409);
+    const booked = await prisma.booking.aggregate({ where: { eventId: event.id }, _sum: { quantity: true } });
+    expect(booked._sum.quantity).toBe(150);
+  });
 });
