@@ -25,4 +25,17 @@ describe("POST /api/auth/login", () => {
 
     expect(res.status).toBe(401);
   });
+
+  test.each(["email", "password"])("rejects a missing %s", async (field) => {
+    await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Asha Rao", email: "asha@example.com", password: "s3cret-pass" });
+
+    const body = { email: "asha@example.com", password: "s3cret-pass" };
+    delete body[field];
+
+    const res = await request(app).post("/api/auth/login").send(body);
+
+    expect(res.status).toBe(400);
+  });
 });
