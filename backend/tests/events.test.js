@@ -223,6 +223,18 @@ describe("DELETE /api/events/:id", () => {
     expect(res.status).toBe(403);
     expect(await prisma.event.findUnique({ where: { id: event.id } })).not.toBeNull();
   });
+
+  test("refuses to delete an event that has bookings, and keeps both", async () => {
+    const event = await saveEvent();
+    const user = await prisma.user.create({ data: { name: "Asha Rao", email: "asha@example.com", password: "x" } });
+    const booking = await prisma.booking.create({ data: { userId: user.id, eventId: event.id, ticketCount: 2 } });
+
+    const res = await request(app).delete(`/api/events/${event.id}`).set("Authorization", adminAuth());
+
+    expect(res.status).toBe(409);
+    expect(await prisma.event.findUnique({ where: { id: event.id } })).not.toBeNull();
+    expect(await prisma.booking.findUnique({ where: { id: booking.id } })).not.toBeNull();
+  });
 });
 
 describe("GET /api/events/:id", () => {
