@@ -176,12 +176,18 @@ app.get("/api/bookings/me", requireLogin, async (req, res) => {
 
 app.delete("/api/bookings/:id", requireLogin, async (req, res) => {
   const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(404).json({ error: "Booking not found" });
+
   // match owner too, so someone else's booking looks like it doesn't exist
-  const { count } = Number.isInteger(id)
-    ? await prisma.booking.deleteMany({ where: { id, userId: Number(req.user.sub) } })
-    : { count: 0 };
-  if (!count) return res.status(404).json({ error: "Booking not found" });
-  res.status(204).end();
+  const mine = { id, userId: Number(req.user.sub) };
+  // event check in same delete, so a cancel can't slip past an event being cancelled
+  const { count } = await prisma.booking.deleteMany({ where: { ...mine, event: notDeleted } });
+  if (count) return res.status(204).end();
+
+  // nothing deleted: either not theirs, or kept as record of a cancelled event
+  const kept = await prisma.booking.findFirst({ where: mine });
+  if (kept) return res.status(409).json({ error: "Event was cancelled, booking can't be cancelled" });
+  res.status(404).json({ error: "Booking not found" });
 });
 
 module.exports = { app };
