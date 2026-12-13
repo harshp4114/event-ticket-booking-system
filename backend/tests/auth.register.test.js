@@ -69,4 +69,14 @@ describe("POST /api/auth/register", () => {
     expect(res.status).toBe(409);
     expect(await prisma.user.count()).toBe(1);
   });
+
+  test.each(["name", "email", "password"])("rejects a missing %s", async (field) => {
+    const body = { name: "Asha Rao", email: "asha@example.com", password: "s3cret-pass" };
+    delete body[field];
+
+    const res = await request(app).post("/api/auth/register").send(body);
+
+    expect(res.status).toBe(400);
+    expect(await prisma.user.count()).toBe(0);
+  });
 });
