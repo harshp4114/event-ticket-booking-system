@@ -3,6 +3,7 @@ const express = require("express");
 const { rateLimit } = require("express-rate-limit");
 const jwt = require("jsonwebtoken");
 const { requireAdmin, requireLogin } = require("./auth");
+const { allowOrigins } = require("./cors");
 const { prisma } = require("./db");
 const { Email } = require("./email");
 const { EventInput } = require("./event-input");
@@ -15,6 +16,8 @@ const { SeatsLeft } = require("./seats-left");
 const notDeleted = { deletedAt: null };
 
 const app = express();
+// frontend sites allowed to call the api; local vite dev server by default
+app.use(allowOrigins(process.env.CORS_ORIGINS ?? "http://localhost:5173"));
 app.use(express.json());
 
 app.get("/health", async (_req, res) => {
