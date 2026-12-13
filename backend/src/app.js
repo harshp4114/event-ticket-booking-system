@@ -7,6 +7,7 @@ const { prisma } = require("./db");
 const { Email } = require("./email");
 const { EventInput } = require("./event-input");
 const { EventSearch } = require("./event-search");
+const { SeatBooking } = require("./seat-booking");
 
 const app = express();
 app.use(express.json());
@@ -129,15 +130,15 @@ app.delete("/api/events/:id", requireAdmin, async (req, res) => {
 
 app.post("/api/events/:id/book", requireLogin, async (req, res) => {
   const eventId = Number(req.params.id);
-  const event = Number.isInteger(eventId) ? await prisma.event.findUnique({ where: { id: eventId } }) : null;
-  if (!event) return res.status(404).json({ error: "Event not found" });
+  if (!Number.isInteger(eventId)) return res.status(404).json({ error: "Event not found" });
 
   const { quantity } = req.body ?? {};
   if (!Number.isInteger(quantity) || quantity < 1) return res.status(400).json({ error: "Invalid: quantity" });
 
-  // ponytail: no seat check yet, can oversell; add with a locked seat count
-  const booking = await prisma.booking.create({ data: { userId: Number(req.user.sub), eventId, quantity } });
-  res.status(201).json(booking);
+  const result = await new SeatBooking(prisma, { userId: Number(req.user.sub), eventId, quantity }).book();
+  if (result.error === "not-found") return res.status(404).json({ error: "Event not found" });
+  if (result.error === "sold-out") return res.status(409).json({ error: `Only ${result.left} seats left` });
+  res.status(201).json(result.booking);
 });
 
 module.exports = { app };
