@@ -12,7 +12,7 @@ async function userToken() {
 
 const saveEvent = () =>
   prisma.event.create({
-    data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2027-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
+    data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2099-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
   });
 
 describe("POST /api/events/:id/book", () => {

@@ -43,7 +43,7 @@ describe("GET /api/events", () => {
       data: {
         name: "Indie Night",
         venue: "Blue Frog, Mumbai",
-        date: new Date("2027-01-20T19:00:00.000Z"),
+        date: new Date("2099-01-20T19:00:00.000Z"),
         price: 499,
         totalSeats: 200,
       },
@@ -56,7 +56,7 @@ describe("GET /api/events", () => {
     expect(res.body[0]).toMatchObject({
       name: "Indie Night",
       venue: "Blue Frog, Mumbai",
-      date: "2027-01-20T19:00:00.000Z",
+      date: "2099-01-20T19:00:00.000Z",
       price: 499,
       totalSeats: 200,
     });
@@ -67,7 +67,7 @@ describe("POST /api/events", () => {
   const indieNight = {
     name: "Indie Night",
     venue: "Blue Frog, Mumbai",
-    date: "2027-01-20T19:00:00.000Z",
+    date: "2099-01-20T19:00:00.000Z",
     price: 499,
     totalSeats: 200,
   };
@@ -132,9 +132,9 @@ describe("GET /api/events/search", () => {
   beforeEach(() =>
     prisma.event.createMany({
       data: [
-        { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2027-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
-        { name: "Jazz Evening", venue: "Blue Frog, Mumbai", date: new Date("2027-02-10T19:00:00.000Z"), price: 799, totalSeats: 150 },
-        { name: "Indie Fest", venue: "Hard Rock Cafe, Pune", date: new Date("2027-03-05T17:00:00.000Z"), price: 999, totalSeats: 500 },
+        { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2099-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
+        { name: "Jazz Evening", venue: "Blue Frog, Mumbai", date: new Date("2099-02-10T19:00:00.000Z"), price: 799, totalSeats: 150 },
+        { name: "Indie Fest", venue: "Hard Rock Cafe, Pune", date: new Date("2099-03-05T17:00:00.000Z"), price: 999, totalSeats: 500 },
       ],
     }),
   );
@@ -154,12 +154,12 @@ describe("GET /api/events/search", () => {
   });
 
   test("filters by a date range", async () => {
-    expect(await namesFor({ from: "2027-02-01", to: "2027-02-28" })).toEqual(["Jazz Evening"]);
+    expect(await namesFor({ from: "2099-02-01", to: "2099-02-28" })).toEqual(["Jazz Evening"]);
   });
 
   test("includes events later on the to date", async () => {
-    // Jazz Evening is 2027-02-10 at 19:00
-    expect(await namesFor({ from: "2027-02-01", to: "2027-02-10" })).toEqual(["Jazz Evening"]);
+    // Jazz Evening is 2099-02-10 at 19:00
+    expect(await namesFor({ from: "2099-02-01", to: "2099-02-10" })).toEqual(["Jazz Evening"]);
   });
 
   test("combines filters", async () => {
@@ -170,7 +170,7 @@ describe("GET /api/events/search", () => {
 describe("PATCH /api/events/:id", () => {
   const saveEvent = () =>
     prisma.event.create({
-      data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2027-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
+      data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2099-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
     });
 
   test("updates only the fields sent, as an admin", async () => {
@@ -206,7 +206,7 @@ describe("PATCH /api/events/:id", () => {
 describe("DELETE /api/events/:id", () => {
   const saveEvent = () =>
     prisma.event.create({
-      data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2027-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
+      data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2099-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
     });
 
   test("soft-deletes an event, as an admin", async () => {
@@ -269,7 +269,7 @@ describe("DELETE /api/events/:id", () => {
 describe("GET /api/events/:id", () => {
   test("returns one event", async () => {
     const event = await prisma.event.create({
-      data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2027-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
+      data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2099-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
     });
 
     const res = await request(app).get(`/api/events/${event.id}`).set("Authorization", userAuth());
@@ -279,7 +279,7 @@ describe("GET /api/events/:id", () => {
       id: event.id,
       name: "Indie Night",
       venue: "Blue Frog, Mumbai",
-      date: "2027-01-20T19:00:00.000Z",
+      date: "2099-01-20T19:00:00.000Z",
       price: 499,
       totalSeats: 200,
     });
@@ -305,7 +305,7 @@ describe("event reads need a login", () => {
 describe("PUT /api/events/:id/add-seats", () => {
   const saveEvent = () =>
     prisma.event.create({
-      data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2027-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
+      data: { name: "Indie Night", venue: "Blue Frog, Mumbai", date: new Date("2099-01-20T19:00:00.000Z"), price: 499, totalSeats: 200 },
     });
   const seatsOf = async (event) => (await prisma.event.findUnique({ where: { id: event.id } })).totalSeats;
 
