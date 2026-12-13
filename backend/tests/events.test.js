@@ -87,4 +87,24 @@ describe("POST /api/events", () => {
     expect(res.status).toBe(400);
     expect(await prisma.event.count()).toBe(0);
   });
+
+  test.each([
+    ["date", "not-a-date"],
+    ["price", -1],
+    ["price", 4.99],
+    ["price", "499"],
+    ["totalSeats", 0],
+    ["totalSeats", -5],
+    ["totalSeats", 2.5],
+    ["name", 42],
+    ["venue", "   "],
+  ])("rejects an invalid %s: %p", async (field, value) => {
+    const token = await tokenFor("admin");
+    const body = { ...indieNight, [field]: value };
+
+    const res = await request(app).post("/api/events").set("Authorization", `Bearer ${token}`).send(body);
+
+    expect(res.status).toBe(400);
+    expect(await prisma.event.count()).toBe(0);
+  });
 });
