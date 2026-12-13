@@ -28,6 +28,28 @@ describe("POST /api/events/:id/book", () => {
     expect(res.status).toBe(201);
   });
 
+  test("stores user, event, tickets, total price, booking time and confirmed status", async () => {
+    const event = await saveEvent();
+    const token = await userToken();
+    const user = await prisma.user.findUnique({ where: { email: "asha@example.com" } });
+    const before = new Date();
+
+    const res = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ ticketCount: 2 });
+
+    const after = new Date();
+    const saved = await prisma.booking.findUnique({ where: { id: res.body.id } });
+    expect(saved).toMatchObject({ userId: user.id, eventId: event.id, ticketCount: 2, totalPrice: 998, status: "confirmed" });
+    expect(saved.bookedAt.getTime()).toBeGreaterThanOrEqual(before.getTime());
+    expect(saved.bookedAt.getTime()).toBeLessThanOrEqual(after.getTime());
+
+    // total is price at booking time, so a later price change must not touch it
+    await prisma.event.update({ where: { id: event.id }, data: { price: 999 } });
+    expect((await prisma.booking.findUnique({ where: { id: saved.id } })).totalPrice).toBe(998);
+  });
+
   test("rejects booking without a token", async () => {
     const event = await saveEvent();
 
