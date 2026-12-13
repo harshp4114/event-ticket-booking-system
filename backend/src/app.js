@@ -17,7 +17,13 @@ app.post("/api/auth/register", async (req, res) => {
   if (!email.isValid()) return res.status(400).json({ error: "Invalid email" });
 
   const passwordHash = await bcrypt.hash(password, 10);
-  await prisma.user.create({ data: { name, email: email.value, password: passwordHash } });
+  try {
+    await prisma.user.create({ data: { name, email: email.value, password: passwordHash } });
+  } catch (err) {
+    // P2002: db unique rule on email hit, someone already has it
+    if (err.code === "P2002") return res.status(409).json({ error: "Email already registered" });
+    throw err;
+  }
   res.status(201).end();
 });
 
