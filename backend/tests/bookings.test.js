@@ -1,3 +1,4 @@
+const jwt = require("jsonwebtoken");
 const request = require("supertest");
 const { app } = require("../src/app");
 const { prisma } = require("../src/db");
@@ -8,6 +9,12 @@ async function userToken() {
   await request(app).post("/api/auth/register").send({ name: "Asha Rao", ...creds });
   const res = await request(app).post("/api/auth/login").send(creds);
   return res.body.token;
+}
+
+// real user row with a signed token, no login, so this file stays under the login rate limit
+async function signedInUser() {
+  const user = await prisma.user.create({ data: { name: "Meera Iyer", email: "meera@example.com", password: "x" } });
+  return `Bearer ${jwt.sign({ sub: String(user.id), role: "user" }, process.env.JWT_SECRET)}`;
 }
 
 const saveEvent = () =>
@@ -177,7 +184,47 @@ describe("DELETE /api/bookings/:id", () => {
     const res = await request(app).delete(`/api/bookings/${booking.id}`).set("Authorization", `Bearer ${token}`);
 
     expect(res.status).toBe(204);
-    expect(await prisma.booking.findUnique({ where: { id: booking.id } })).toBeNull();
+    // kept as a record, marked cancelled
+    expect((await prisma.booking.findUnique({ where: { id: booking.id } })).status).toBe("cancelled");
+  });
+
+  test("gives the cancelled tickets back to the event's seats", async () => {
+    const event = await saveEvent();
+    const auth = await signedInUser();
+    const book = () => request(app).post(`/api/events/${event.id}/book`).set("Authorization", auth).send({ ticketCount: 200 });
+
+    const full = (await book()).body;
+    await request(app).delete(`/api/bookings/${full.id}`).set("Authorization", auth);
+
+    // all 200 seats free again
+    expect((await book()).status).toBe(201);
+  });
+
+  test("refuses to cancel once the event has started, and keeps it confirmed", async () => {
+    const auth = await signedInUser();
+    const userId = Number(jwt.decode(auth.split(" ")[1]).sub);
+    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const event = await prisma.event.create({
+      data: { name: "Last Night", venue: "Blue Frog, Mumbai", date: yesterday, price: 499, totalSeats: 200 },
+    });
+    const booking = await prisma.booking.create({ data: { userId, eventId: event.id, ticketCount: 2, totalPrice: 998 } });
+
+    const res = await request(app).delete(`/api/bookings/${booking.id}`).set("Authorization", auth);
+
+    expect(res.status).toBe(409);
+    expect((await prisma.booking.findUnique({ where: { id: booking.id } })).status).toBe("confirmed");
+  });
+
+  test("refuses to cancel the same booking twice", async () => {
+    const event = await saveEvent();
+    const auth = await signedInUser();
+    const booking = (await request(app).post(`/api/events/${event.id}/book`).set("Authorization", auth).send({ ticketCount: 2 })).body;
+
+    const first = await request(app).delete(`/api/bookings/${booking.id}`).set("Authorization", auth);
+    const second = await request(app).delete(`/api/bookings/${booking.id}`).set("Authorization", auth);
+
+    expect(first.status).toBe(204);
+    expect(second.status).toBe(409);
   });
 
   test("answers 404 for someone else's booking, and keeps it", async () => {
