@@ -9,3 +9,17 @@ describe("GET /api/events", () => {
     expect(res.body).toEqual([]);
   });
 });
+
+describe("POST /api/events", () => {
+  test("adds an event", async () => {
+    const res = await request(app).post("/api/events").send({
+      name: "Indie Night",
+      venue: "Blue Frog, Mumbai",
+      date: "2027-01-20T19:00:00.000Z",
+      price: 499,
+      totalSeats: 200,
+    });
+
+    expect(res.status).toBe(201);
+  });
+});
