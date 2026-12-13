@@ -61,7 +61,7 @@ app.post("/api/auth/login", loginLimit, async (req, res) => {
   }
 
   const token = jwt.sign({ sub: String(user.id), role: user.role }, process.env.JWT_SECRET, { expiresIn: "1h" });
-  res.status(200).json({ token });
+  res.status(200).json({ token, name: user.name });
 });
 
 app.get("/api/events", requireLogin, async (_req, res) => {

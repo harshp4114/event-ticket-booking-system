@@ -51,4 +51,16 @@ describe("POST /api/auth/login", () => {
     // jwt shape: header.payload.signature, each base64url
     expect(res.body.token).toMatch(/^[\w-]+\.[\w-]+\.[\w-]+$/);
   });
+
+  test("returns the user's name for the greeting", async () => {
+    await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Asha Rao", email: "asha@example.com", password: "s3cret-pass" });
+
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "asha@example.com", password: "s3cret-pass" });
+
+    expect(res.body.name).toBe("Asha Rao");
+  });
 });
