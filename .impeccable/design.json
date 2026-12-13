@@ -222,10 +222,6 @@
         "displayName": "Display Page",
         "purpose": "Page titles in flame. 3.75rem / 4.5rem (640px)."
       },
-      "display-second-billing": {
-        "displayName": "Second Billing",
-        "purpose": "Bill rows 1-2 after the headliner. 2.75rem / 3rem / 4rem."
-      },
       "display-price": {
         "displayName": "Display Price",
         "purpose": "Headliner price in sun; empty-state headlines; paper sheet titles."
@@ -236,7 +232,7 @@
       },
       "display-bill": {
         "displayName": "Bill",
-        "purpose": "Remaining bill rows and admin table names. 1.5rem / 1.75rem."
+        "purpose": "Every bill row after the headliner, one size. 1.875rem / 2.25rem; admin table names 1.5rem."
       },
       "body-lead": {
         "displayName": "Body Lead",
@@ -388,18 +384,18 @@
       "name": "Billing Stack",
       "kind": "custom",
       "refersTo": "display-headliner",
-      "description": "Signature: headliner, then bill rows stepping down by tier.",
-      "html": "<div class=\"ds-bill\"><article class=\"ds-head\"><h2 class=\"ds-head-name\">Prateek Kuhad</h2><p class=\"ds-head-meta\">Fri, 9 Jan · 8:00 pm<span> · NCPA, Mumbai</span></p><p class=\"ds-head-price\">₹1,499</p><p class=\"ds-seat ds-seat-hot\">42 of 400 left · Filling fast</p></article><ol class=\"ds-rows\"><li class=\"ds-row\"><p class=\"ds-day\"><span>12</span>Jan</p><div><h3 class=\"ds-row-name ds-second\">Zakir Khan</h3><p class=\"ds-row-meta\">Sophia Hall · 7:30 pm · <b>₹999</b></p></div></li><li class=\"ds-row ds-low\"><p class=\"ds-day ds-day-low\"><span>18</span>Jan</p><div><h3 class=\"ds-row-name\">Ritviz</h3><p class=\"ds-row-meta\">Blue Frog · 9:00 pm · <b>₹799</b></p></div></li></ol></div>",
-      "css": ".ds-bill { background: var(--color-ultra, #1d1a6b); color: #fff; padding: 0 32px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; } .ds-head { border-bottom: 1px solid var(--color-ultra-line, #3a3690); padding: 40px 0; } .ds-head-name { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.005em; font-size: 6rem; color: var(--color-flame, #ff5a36); margin: 0; } .ds-head-meta { font-size: 1.25rem; font-weight: 700; margin: 16px 0 0; } .ds-head-meta span { color: var(--color-lilac, #c9c6ee); } .ds-head-price { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.005em; font-size: 3rem; color: var(--color-sun, #ffd23f); margin: 20px 0 4px; } .ds-seat { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-lilac, #c9c6ee); margin: 0; } .ds-seat-hot { color: var(--color-sun, #ffd23f); } .ds-rows { list-style: none; margin: 0; padding: 0; } .ds-row { display: grid; grid-template-columns: 6rem 1fr; gap: 24px; align-items: center; border-bottom: 1px solid var(--color-ultra-line, #3a3690); padding: 40px 0; } .ds-low { padding: 20px 0; } .ds-day { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-lilac, #c9c6ee); margin: 0; } .ds-day span { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.005em; display: block; font-size: 2.25rem; color: #fff; } .ds-day-low span { font-size: 1.5rem; } .ds-row-name { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.005em; font-size: 1.75rem; margin: 0; } .ds-second { font-size: 4rem; } .ds-row-meta { color: var(--color-lilac, #c9c6ee); margin: 4px 0 0; } .ds-row-meta b { color: #fff; }"
+      "description": "Signature: one big headliner, then same-size bill rows.",
+      "html": "<div class=\"ds-bill\"><article class=\"ds-head\"><h2 class=\"ds-head-name\">Indie Night</h2><p class=\"ds-head-meta\">Fri, 9 Jan · 8:00 pm<span> · Blue Frog, Mumbai</span></p><p class=\"ds-head-price\">₹1,499</p><p class=\"ds-seat ds-seat-hot\">42 of 400 left · Filling fast</p></article><ol class=\"ds-rows\"><li class=\"ds-row\"><p class=\"ds-day\"><span>12</span>Jan</p><div><h3 class=\"ds-row-name\">Jazz Evening</h3><p class=\"ds-row-meta\">Blue Frog, Mumbai · 7:30 pm · <b>₹999</b></p></div></li><li class=\"ds-row\"><p class=\"ds-day\"><span>18</span>Jan</p><div><h3 class=\"ds-row-name\">Comedy Open Mic</h3><p class=\"ds-row-meta\">The Habitat, Mumbai · 8:30 pm · <b>₹799</b></p></div></li></ol></div>",
+      "css": ".ds-bill { background: var(--color-ultra, #1d1a6b); color: #fff; padding: 0 32px; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; } .ds-head { border-bottom: 1px solid var(--color-ultra-line, #3a3690); padding: 40px 0; } .ds-head-name { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.005em; font-size: 6rem; color: var(--color-flame, #ff5a36); margin: 0; } .ds-head-meta { font-size: 1.25rem; font-weight: 700; margin: 16px 0 0; } .ds-head-meta span { color: var(--color-lilac, #c9c6ee); } .ds-head-price { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.005em; font-size: 3rem; color: var(--color-sun, #ffd23f); margin: 20px 0 4px; } .ds-seat { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-lilac, #c9c6ee); margin: 0; } .ds-seat-hot { color: var(--color-sun, #ffd23f); } .ds-rows { list-style: none; margin: 0; padding: 0; } .ds-row { display: grid; grid-template-columns: 6rem 1fr; gap: 24px; align-items: center; border-bottom: 1px solid var(--color-ultra-line, #3a3690); padding: 24px 0; } .ds-day { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-lilac, #c9c6ee); margin: 0; } .ds-day span { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.005em; display: block; font-size: 1.875rem; color: #fff; } .ds-row-name { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.92; letter-spacing: -0.005em; font-size: 2.25rem; margin: 0; } .ds-row-meta { color: var(--color-lilac, #c9c6ee); margin: 4px 0 0; } .ds-row-meta b { color: #fff; }"
     }
   ],
   "narrative": {
     "northStar": "The Festival Lineup Bill",
-    "overview": "**Creative North Star: \"The Festival Lineup Bill\"**\n\nThe whole app is a gig poster pasted on a deep ultramarine wall. Upcoming events are billed, not tiled: the soonest gig headlines in huge flame-orange condensed capitals, the next two take second billing, and the rest step down into tight rows, each tier sized off the one above. Everything a fan reads is set in a plain system sans with tabular numerals, so dates, prices and seats-left line up like a ticket stub; only names, titles, dates and prices get the poster face.\n\nThe ground is a single saturated colour, not a stack of greys. Rows are separated by thin ultramarine rules rather than boxes; the only lifted things are pale lilac-white paper sheets, used where the work is forms and dense admin tables, and they flip the type to dark ink. Sun yellow is the one colour that says \"do this\" or \"this is live\". The density is Operate-mode: generous display type at the top, then compact, scannable rows.\n\nThe world refuses the category's grid of same-size photo cards. There is no imagery; type size carries the hierarchy.",
+    "overview": "**Creative North Star: \"The Festival Lineup Bill\"**\n\nThe whole app is a gig poster pasted on a deep ultramarine wall. Upcoming events are billed, not tiled: the soonest gig headlines in huge flame-orange condensed capitals, and every gig after it follows in rows of one size, so the headliner is the only step. Everything a fan reads is set in a plain system sans with tabular numerals, so dates, prices and seats-left line up like a ticket stub; only names, titles, dates and prices get the poster face.\n\nThe ground is a single saturated colour, not a stack of greys. Rows are separated by thin ultramarine rules rather than boxes; the only lifted things are pale lilac-white paper sheets, used where the work is forms and dense admin tables, and they flip the type to dark ink. Sun yellow is the one colour that says \"do this\" or \"this is live\". The density is Operate-mode: generous display type at the top, then compact, scannable rows.\n\nThe world refuses the category's grid of same-size photo cards. There is no imagery; type size carries the hierarchy.",
     "keyCharacteristics": [
       "One saturated ultramarine ground for the whole shell; paper sheets for forms and admin tables only.",
       "Archivo at 62% width and weight 900, upper case, for names, titles, day numbers and prices.",
-      "Billing tiers that step down by at least 1.3x per tier.",
+      "One headliner, then every other gig at the same size.",
       "Pills for things you press, near-square 4px corners for things you type into or read on.",
       "Tabular numerals everywhere."
     ],
@@ -420,8 +416,8 @@
         "section": "colors"
       },
       {
-        "name": "The Billing Step Rule",
-        "body": "Event names step down by tier, each at least 1.3x the next: headliner 6rem, second billing 4rem, the rest 1.75rem at desktop. Billing order is date order; size is never assigned by anything else.",
+        "name": "The One Headliner Rule",
+        "body": "Only the soonest gig is billed big (6rem at desktop); every gig after it is the same size (2.25rem at desktop), so no event outranks another except by date. Billing order is date order.",
         "section": "typography"
       },
       {
@@ -441,7 +437,7 @@
       }
     ],
     "dos": [
-      "**Do** size event names strictly by billing tier: 6rem headliner, 4rem second billing, 1.75rem for the rest at desktop.",
+      "**Do** keep every bill row at one size: 6rem for the headliner, 2.25rem for every gig after it at desktop.",
       "**Do** keep sun yellow for presses and live state; use the ink button as the primary on paper.",
       "**Do** put forms and dense tables on a paper sheet with the Paper Lift shadow and 4px corners; leave everything else on the ultramarine ground.",
       "**Do** separate rows on the ground with 1px ultramarine-line rules, not boxes.",

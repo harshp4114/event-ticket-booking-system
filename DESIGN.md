@@ -30,13 +30,6 @@ typography:
     lineHeight: 0.92
     letterSpacing: "-0.005em"
     fontVariation: "'wdth' 62"
-  display-second-billing:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "4rem"
-    fontWeight: 900
-    lineHeight: 0.92
-    letterSpacing: "-0.005em"
-    fontVariation: "'wdth' 62"
   display-price:
     fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "3rem"
@@ -53,7 +46,7 @@ typography:
     fontVariation: "'wdth' 62"
   display-bill:
     fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "1.75rem"
+    fontSize: "2.25rem"
     fontWeight: 900
     lineHeight: 0.92
     letterSpacing: "-0.005em"
@@ -91,8 +84,7 @@ spacing:
   stack: "12px"
   field-gap: "20px"
   section: "40px"
-  bill-row: "40px"
-  bill-row-low: "20px"
+  bill-row: "24px"
 components:
   button-sun:
     backgroundColor: "{colors.sun}"
@@ -183,7 +175,7 @@ components:
 
 **Creative North Star: "The Festival Lineup Bill"**
 
-The whole app is a gig poster pasted on a deep ultramarine wall. Upcoming events are billed, not tiled: the soonest gig headlines in huge flame-orange condensed capitals, the next two take second billing, and the rest step down into tight rows, each tier sized off the one above. Everything a fan reads is set in a plain system sans with tabular numerals, so dates, prices and seats-left line up like a ticket stub; only names, titles, dates and prices get the poster face.
+The whole app is a gig poster pasted on a deep ultramarine wall. Upcoming events are billed, not tiled: the soonest gig headlines in huge flame-orange condensed capitals, and every gig after it follows in rows of one size, so the headliner is the only step. Everything a fan reads is set in a plain system sans with tabular numerals, so dates, prices and seats-left line up like a ticket stub; only names, titles, dates and prices get the poster face.
 
 The ground is a single saturated colour, not a stack of greys. Rows are separated by thin ultramarine rules rather than boxes; the only lifted things are pale lilac-white paper sheets, used where the work is forms and dense admin tables, and they flip the type to dark ink. Sun yellow is the one colour that says "do this" or "this is live". The density is Operate-mode: generous display type at the top, then compact, scannable rows.
 
@@ -192,7 +184,7 @@ The world refuses the category's grid of same-size photo cards. There is no imag
 **Key Characteristics:**
 - One saturated ultramarine ground for the whole shell; paper sheets for forms and admin tables only.
 - Archivo at 62% width and weight 900, upper case, for names, titles, day numbers and prices.
-- Billing tiers that step down by at least 1.3x per tier.
+- One headliner, then every other gig at the same size.
 - Pills for things you press, near-square 4px corners for things you type into or read on.
 - Tabular numerals everywhere.
 
@@ -214,7 +206,7 @@ A three-hue poster palette: ultramarine ground, flame for names, sun for action,
 - **Signal Red** (alarm): Errors and destructive actions on paper: error notices and the Delete button.
 
 ### Neutral
-- **Chalk White** (white): Primary text on the ground; second-billing and bill-row names; input background on paper.
+- **Chalk White** (white): Primary text on the ground; bill-row names; input background on paper.
 - **Pale Lilac** (lilac): Secondary text on the ground: venues, labels, inactive nav, seat lines, the cancelled chip and struck-through cancelled names. Lower-billed text steps to 80% lilac.
 - **Bill Paper** (paper): The sheet colour for forms and the admin table.
 - **Poster Ink** (ink): Body text and input borders on paper.
@@ -238,17 +230,16 @@ A three-hue poster palette: ultramarine ground, flame for names, sun for action,
 ### Hierarchy
 - **Display Headliner** (900, 62% width, 3.75rem → 5.5rem → 6rem, 0.92): The soonest gig's name, in flame. One per screen.
 - **Display Page** (900, 3.75rem → 4.5rem, 0.92): Page titles ("My bookings", "Manage events", "Add event"), in flame. The auth billing stack uses 5.5rem at desktop.
-- **Display Second Billing** (900, 2.75rem → 3rem → 4rem, 0.92): Bill rows 1 and 2 after the headliner, in white.
 - **Display Price** (900, 3rem, 0.92): The headliner's price in sun; also on-ground empty-state headlines in flame and paper sheet titles in ultramarine.
 - **Title** (900, 1.875rem → 2.25rem, 0.92): Booking card event names.
-- **Display Bill** (900, 1.5rem → 1.75rem, 0.92): The rest of the bill and admin table event names. Day numbers in the bill's date column use 2.25rem (second billing) or 1.5rem (the rest).
+- **Display Bill** (900, 1.875rem → 2.25rem, 0.92): Every bill row after the headliner, all at one size, in white. Admin table event names use 1.5rem. Day numbers in the bill's date column use 1.875rem.
 - **Body Lead** (700, 1.125rem → 1.25rem): The headliner's date and venue line.
 - **Body** (400, 1rem, tabular numerals): Venue, time and price lines; 0.875rem for hints and notices.
 - **Button** (800, 0.875rem, 0.05em, upper case): Every pressable action.
 - **Label** (700, 0.75rem, 0.08em, upper case): Field labels, nav tabs, seat lines, status chips, date column month and weekday, table headers.
 
 ### Named Rules
-**The Billing Step Rule.** Event names step down by tier, each at least 1.3x the next: headliner 6rem, second billing 4rem, the rest 1.75rem at desktop. Billing order is date order; size is never assigned by anything else.
+**The One Headliner Rule.** Only the soonest gig is billed big (6rem at desktop); every gig after it is the same size (2.25rem at desktop), so no event outranks another except by date. Billing order is date order.
 
 **The Poster Face Is For The Bill Rule.** Archivo display is only for names, titles, day numbers and prices, always upper case at 62% width and weight 900 with balanced wrapping. Sentences, labels and controls stay in the system sans.
 
@@ -258,7 +249,7 @@ A three-hue poster palette: ultramarine ground, flame for names, sun for action,
 
 A single centred column, max 72rem, with 16px side gutters on phones and 32px from 640px up. The header is one wrapping row: wordmark, nav, account; below 640px the nav drops to its own full-width, horizontally scrolling line.
 
-The events page is a stack, not a grid: filter bar, headliner block (56px vertical padding at 640px up), then an ordered list of bill rows. Bill rows are a two-column grid (4.5rem date column, content) on phones that becomes three columns (6rem date, content, book panel) from 768px, with the book panel spanning full width underneath on phones. Second-billing rows take 40px vertical padding at 768px up; the rest take 20px. Every row is closed by a 1px ultramarine rule.
+The events page is a stack, not a grid: filter bar, headliner block (56px vertical padding at 640px up), then an ordered list of bill rows. Bill rows are a two-column grid (4.5rem date column, content) on phones that becomes three columns (6rem date, content, book panel) from 768px, with the book panel spanning full width underneath on phones. Every bill row takes 24px vertical padding. Every row is closed by a 1px ultramarine rule.
 
 The filter bar is a five-column row at 1024px (name 2fr, venue 1.5fr, from, to, actions). On phones, venue and dates fold behind a ghost toggle so gigs stay in the first viewport.
 
@@ -317,12 +308,12 @@ Inline, 2px bordered, 4px corners, 0.875rem semibold. On paper: error is alarm b
 Label-type tabs in lilac, white on hover; the active tab is white with a 3px sun underline. The wordmark is display type at 1.5rem in sun. Log out is a white label with a 2px sun underline that turns sun on hover.
 
 ### Billing Stack (signature)
-The events list itself: a headliner block (flame display name, bold date and venue line, sun display price, seat line, ticket select and Book) followed by an ordered list of bill rows (date column with a white display day number over month and weekday labels, name sized by tier, venue · time · price line, seat line, book panel). The seat line is a Label in lilac, turning sun when filling fast. The auth screen repeats the stack decoratively (flame, white, lilac lines stepping down) beside its paper sheet.
+The events list itself: a headliner block (flame display name, bold date and venue line, sun display price, seat line, ticket select and Book) followed by an ordered list of bill rows (date column with a white display day number over month and weekday labels, name at one size, venue · time · price line, seat line, book panel). The seat line is a Label in lilac, turning sun when filling fast. The auth screen repeats the stack decoratively (flame, white, lilac lines stepping down) beside its paper sheet.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** size event names strictly by billing tier: 6rem headliner, 4rem second billing, 1.75rem for the rest at desktop.
+- **Do** keep every bill row at one size: 6rem for the headliner, 2.25rem for every gig after it at desktop.
 - **Do** keep sun yellow for presses and live state; use the ink button as the primary on paper.
 - **Do** put forms and dense tables on a paper sheet with the Paper Lift shadow and 4px corners; leave everything else on the ultramarine ground.
 - **Do** separate rows on the ground with 1px ultramarine-line rules, not boxes.

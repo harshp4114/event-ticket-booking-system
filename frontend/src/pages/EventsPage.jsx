@@ -23,14 +23,6 @@ class EventQuery {
   }
 }
 
-// billing tier by position: the soonest headlines, the rest step down
-// each tier at least 1.3x the next: headliner 6rem, second billing 4rem, the rest 1.75rem
-const secondBilling = 2
-const tier = (index) =>
-  index <= secondBilling
-    ? { row: 'py-8 md:py-10', name: 'text-[2.75rem] sm:text-5xl lg:text-[4rem]', day: 'text-4xl' }
-    : { row: 'py-4 md:py-5', name: 'text-2xl sm:text-[1.75rem]', day: 'text-2xl' }
-
 function SeatLine({ event }) {
   const state = seatState(event)
   const hot = state === 'Filling fast'
@@ -81,17 +73,17 @@ function Headliner({ event, booking }) {
   )
 }
 
-function BillRow({ event, index, booking }) {
-  const look = tier(index)
+// every gig after the headliner gets the same size row
+function BillRow({ event, booking }) {
   return (
-    <li className={`grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-4 border-b border-ultra-line md:grid-cols-[6rem_1fr_auto] md:items-center md:gap-x-6 ${look.row}`}>
+    <li className="grid grid-cols-[4.5rem_1fr] gap-x-4 gap-y-4 border-b border-ultra-line py-6 md:grid-cols-[6rem_1fr_auto] md:items-center md:gap-x-6">
       <p className="billing-label text-lilac">
-        <span className={`display block text-white ${look.day}`}>{when(event.date, { day: '2-digit' })}</span>
+        <span className="display block text-3xl text-white">{when(event.date, { day: '2-digit' })}</span>
         <span className="block">{when(event.date, { month: 'short' })}</span>
         <span className="block text-lilac/80">{when(event.date, { weekday: 'short' })}</span>
       </p>
       <div className="min-w-0">
-        <h3 className={`display break-words ${look.name}`}>{event.name}</h3>
+        <h3 className="display text-3xl break-words sm:text-4xl">{event.name}</h3>
         <p className="mt-1 text-lilac">
           {event.venue} · {when(event.date, { hour: 'numeric', minute: '2-digit' })} · <span className="font-bold text-white">{money(event.price)}</span>
         </p>
@@ -124,7 +116,7 @@ function FilterBar({ filters, onChange, onClear, active }) {
   return (
     // searches as filters change, so enter has nothing to submit
     <form role="search" onSubmit={(e) => e.preventDefault()} className="grid gap-3 py-6 lg:grid-cols-[2fr_1.5fr_1fr_1fr_auto] lg:items-end">
-      {field('name', 'Search events', { placeholder: 'Artist or event' })}
+      {field('name', 'Search events', { placeholder: 'Event name' })}
       {/* phones keep these folded so gigs stay on the first screen */}
       <div id="more-filters" className={`${more ? 'grid' : 'hidden'} gap-3 sm:grid-cols-3 lg:contents`}>
         {field('venue', 'Venue', { placeholder: 'Any venue' })}
@@ -224,8 +216,8 @@ export default function EventsPage() {
       {headliner && <Headliner event={headliner} booking={booking} />}
       {rest.length > 0 && (
         <ol aria-label="More gigs">
-          {rest.map((event, i) => (
-            <BillRow key={event.id} event={event} index={i + 1} booking={booking} />
+          {rest.map((event) => (
+            <BillRow key={event.id} event={event} booking={booking} />
           ))}
         </ol>
       )}
