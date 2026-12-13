@@ -12,8 +12,13 @@ app.get("/health", async (_req, res) => {
 });
 
 app.post("/api/auth/register", async (req, res) => {
-  const { name, password } = req.body;
-  const email = new Email(req.body.email);
+  // express 5 leaves body undefined when request has no json
+  const { name, email: rawEmail, password } = req.body ?? {};
+  if (!name || !rawEmail || !password) {
+    return res.status(400).json({ error: "Name, email and password are required" });
+  }
+
+  const email = new Email(rawEmail);
   if (!email.isValid()) return res.status(400).json({ error: "Invalid email" });
 
   const passwordHash = await bcrypt.hash(password, 10);
