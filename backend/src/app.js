@@ -32,4 +32,8 @@ app.post("/api/auth/register", async (req, res) => {
   res.status(201).end();
 });
 
+app.post("/api/auth/login", (_req, res) => {
+  res.status(200).end();
+});
+
 module.exports = { app };
