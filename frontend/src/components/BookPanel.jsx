@@ -10,7 +10,7 @@ export default function BookPanel({ event, onBook, busy = false, className = '' 
   if (block) {
     return (
       <div className={className}>
-        <Button disabled className="w-full sm:w-auto">
+        <Button disabled>
           {block}
         </Button>
       </div>

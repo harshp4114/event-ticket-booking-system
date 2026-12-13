@@ -11,7 +11,7 @@ function AuthScreen({ title, children, footer }) {
         <div aria-hidden="true" className="mt-5 lg:mt-6">
           <p className="display text-6xl text-flame sm:text-7xl lg:text-[5.5rem]">Live gigs</p>
           <p className="display mt-2 text-3xl text-white sm:text-4xl lg:text-5xl">Comedy · Club nights</p>
-          <p className="display mt-2 text-xl text-lilac sm:text-2xl lg:text-3xl">Mumbai · Pune · Delhi · Bengaluru</p>
+          <p className="display mt-2 text-xl text-lilac sm:text-2xl lg:text-3xl">In cities across India</p>
         </div>
         <p className="mt-4 max-w-md text-base text-lilac sm:text-lg lg:mt-8">Find the next gig, pick your tickets, and keep every booking in one place.</p>
       </div>

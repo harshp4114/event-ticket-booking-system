@@ -132,18 +132,20 @@ export default function AdminEventsPage() {
                     <span className="font-bold">{event.seatsLeft}</span>
                     <span className="text-muted"> of {event.totalSeats}</span>
                   </p>
-                  <div className="flex flex-wrap items-center gap-2 lg:w-[24rem] lg:flex-nowrap lg:justify-end">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:w-[24rem] lg:justify-end">
                     <AddSeats event={event} onAdd={actions.addSeats} busy={actions.busyId === event.id} />
-                    <Link
-                      to={`/admin/events/${event.id}/edit`}
-                      aria-label={`Edit ${event.name}`}
-                      className="inline-flex h-10 items-center rounded-full border-2 border-ultra px-4 text-sm font-extrabold tracking-wider text-ultra uppercase no-underline hover:bg-ultra hover:text-white"
-                    >
-                      Edit
-                    </Link>
-                    <Button look="danger" onClick={() => actions.remove(event)} disabled={actions.busyId === event.id} aria-label={`Delete ${event.name}`} className="h-10 px-4">
-                      Delete
-                    </Button>
+                    <div className="flex gap-2">
+                      <Link
+                        to={`/admin/events/${event.id}/edit`}
+                        aria-label={`Edit ${event.name}`}
+                        className="inline-flex h-10 items-center rounded-full border-2 border-ultra px-4 text-sm font-extrabold tracking-wider text-ultra uppercase no-underline hover:bg-ultra hover:text-white"
+                      >
+                        Edit
+                      </Link>
+                      <Button look="danger" onClick={() => actions.remove(event)} disabled={actions.busyId === event.id} aria-label={`Delete ${event.name}`} className="h-10 px-4">
+                        Delete
+                      </Button>
+                    </div>
                   </div>
                 </li>
               ))}
