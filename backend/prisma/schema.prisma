@@ -18,3 +18,13 @@ enum Role {
   user
   admin
 }
+
+model Event {
+  id         Int      @id @default(autoincrement())
+  name       String
+  venue      String
+  date       DateTime
+  // whole rupees, no floats for money
+  price      Int
+  totalSeats Int
+}

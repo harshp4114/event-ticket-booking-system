@@ -59,4 +59,10 @@ app.get("/api/events", (_req, res) => {
   res.status(200).json([]);
 });
 
+app.post("/api/events", async (req, res) => {
+  const { name, venue, date, price, totalSeats } = req.body ?? {};
+  const event = await prisma.event.create({ data: { name, venue, date, price, totalSeats } });
+  res.status(201).json(event);
+});
+
 module.exports = { app };
