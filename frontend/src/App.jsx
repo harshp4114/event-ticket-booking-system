@@ -21,6 +21,12 @@ function RequireAdmin({ children }) {
   return isAdmin ? children : <Navigate to="/" replace />
 }
 
+// fan pages; admins can't book, so they go to their panel instead
+function RequireFan({ children }) {
+  const { isAdmin } = useAuth()
+  return isAdmin ? <Navigate to="/admin" replace /> : children
+}
+
 function GuestOnly({ children }) {
   const { user } = useAuth()
   return user ? <Navigate to="/" replace /> : children
@@ -35,7 +41,7 @@ export default function App() {
           <Route path="/register" element={<GuestOnly><RegisterPage /></GuestOnly>} />
           <Route element={<RequireLogin><Layout /></RequireLogin>}>
             <Route index element={<EventsPage />} />
-            <Route path="bookings" element={<MyBookingsPage />} />
+            <Route path="bookings" element={<RequireFan><MyBookingsPage /></RequireFan>} />
             <Route path="admin" element={<RequireAdmin><AdminEventsPage /></RequireAdmin>} />
             <Route path="admin/events/new" element={<RequireAdmin><EventFormPage /></RequireAdmin>} />
           </Route>

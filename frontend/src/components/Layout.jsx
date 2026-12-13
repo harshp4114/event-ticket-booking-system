@@ -22,9 +22,12 @@ export default function Layout() {
             <NavLink to="/" end className={tabClass}>
               Events
             </NavLink>
-            <NavLink to="/bookings" className={tabClass}>
-              My bookings
-            </NavLink>
+            {/* admins can't book, so they have no bookings page */}
+            {!isAdmin && (
+              <NavLink to="/bookings" className={tabClass}>
+                My bookings
+              </NavLink>
+            )}
             {isAdmin && (
               <NavLink to="/admin" className={tabClass}>
                 Admin
